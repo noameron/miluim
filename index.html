@@ -76,7 +76,10 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .tag.hot{border:2px solid var(--acc)}.tag.hot::before{border-color:var(--acc)}
 .tag[data-a]{cursor:pointer}.tag[data-a]:hover{border-color:var(--mute)}
 .tg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.tg h3{font-size:18px;overflow-wrap:anywhere}
-.toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 auto}
+.toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 40%}
+.qplaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px;margin:8px 0 2px}.qplaces .btn{min-height:52px;font-size:17px}
+.opts.free{max-height:none;overflow:visible}
+#toast{display:flex;align-items:center;gap:12px;pointer-events:none}body.lock #toast{bottom:auto;top:12px}#toast .tbtn{pointer-events:auto;margin-inline-start:auto;flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .grph{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:10px 0 -2px}.grph .num{background:var(--soft);border-radius:999px;padding:0 8px;font-size:13px}
 .improw{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.improw b{min-width:3.6em}.improw span{flex:1}.improw .badge{align-self:center;flex:none}
 .ser{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
@@ -154,6 +157,7 @@ const ls = {get: k => { try { return localStorage.getItem(k) || ''; } catch (e) 
 const ICON = {
   cam: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   plus: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   list: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   g: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 5.1c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3C6.5 7.1 9 5.1 12 5.1z"/></svg>'
 };
@@ -185,7 +189,7 @@ const L = {
   pass: ['Pass to…', 'העברה ל…'], report: ['Report a problem', 'דיווח על בעיה'],
   st_ok: ['OK', 'תקין'], st_broken: ['Broken', 'תקול'], st_repair: ['In repair', 'בתיקון'], st_lost: ['Lost', 'אבד'], fine: ['It works fine again', 'הוא תקין שוב'],
   late: ['Overdue', 'באיחור'], way: ['On the way', 'בדרך'],
-  passTo: ['Pass {p} to', 'העברת {p} אל'], passHint: ['A person gets it under “Waiting for you” and taps Accept. A place takes it right away.', 'אדם יקבל אותו תחת „מחכים לאישורך” ויאשר. מקום מקבל אותו מיד.'],
+  passTo: ['Pass {p} to', 'העברת {p} אל'], passHint: ['Tap where it goes. A place takes it right away; a person gets it once they tap Accept.', 'הקישו לאן הוא עובר. מקום מקבל אותו מיד; אדם מקבל אותו אחרי שהוא מאשר.'],
   findPerson: ['Search by name', 'חיפוש לפי שם'], noPeople: ['No one else has joined yet.', 'עדיין אף אחד אחר לא הצטרף.'], noMatchP: ['No matches.', 'אין תוצאות.'],
   send: ['Send', 'שליחה'], putIn: ['Put {p} back in', 'החזרת {p} אל'],
   noSpots: ['No places yet. An admin can add them in Setup.', 'עדיין אין מקומות. מנהל יכול להוסיף אותם בהגדרות.'], noSpotsAdmin: ['No places yet.', 'עדיין אין מקומות.'],
@@ -204,7 +208,7 @@ const L = {
   eAll: ['No phones yet. Add your first one with “Add phone”.', 'עדיין אין טלפונים. הוסיפו את הראשון בכפתור „הוספת טלפון”.'], eMatch: ['No phones match.', 'אין טלפונים שתואמים לחיפוש.'],
   withN: ['With {n}', 'אצל {n}'], withYou: ['With you', 'אצלך'], inS: ['At {s}', 'ב-{s}'], wayFT: ['On the way · {a} → {b}', 'בדרך · מ-{a} אל {b}'], wayTo: ['On the way to {b}', 'בדרך אל {b}'], unplaced: ['Not placed yet', 'טרם שובץ'], since: ['since {d}', 'מאז {d}'],
   serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Model', 'דגם'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
-  labelPh: ['e.g. Pixel 7 #3', 'למשל: Pixel 7 #3'], startsIn: ['Starts in', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
+  labelPh: ['e.g. 2179 · empty uses the serial', 'למשל: 2179 · ריק = המספר הסידורי'], startsIn: ['Starts at', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
   dupSerial: ['A phone with this serial already exists.', 'כבר יש טלפון עם המספר הסידורי הזה.'], needSerial: ['Enter the serial number.', 'הזינו מספר סידורי.'],
   where: ['Where it is', 'איפה הוא'], history: ['History', 'היסטוריה'], noHist: ['No history yet.', 'אין עדיין היסטוריה.'],
   aSend: ['Send to…', 'שליחה ל…'], aMove: ['Move to storage', 'העברה לאחסון'], aStatus: ['Set status', 'שינוי מצב'], aFix: ['Correct location', 'תיקון מיקום'], aEdit: ['Edit details', 'עריכת פרטים'], aQR: ['Print QR label', 'הדפסת תווית QR'], aDel: ['Delete phone', 'מחיקת הטלפון'], aCx: ['Cancel transfer', 'ביטול ההעברה'],
@@ -230,9 +234,15 @@ const L = {
   importModel: ['Model for new phones', 'דגם לטלפונים חדשים'], importGo: ['Save {n} phones', 'שמירת {n} טלפונים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
   tImported: ['{n} phones saved', 'נשמרו {n} טלפונים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
   fixName: ['Or type who has it (not in the app yet)', 'או הקלידו אצל מי הוא (מי שעוד לא באפליקציה)'], h_asx: ['{w} recorded it with someone not in the app', '{w} רשם/ה אותו אצל מי שלא באפליקציה'],
-  tmplBtn: ['Text Message Template', 'תבנית הודעת טקסט'], tmplHead: ['Report title', 'כותרת הדוח'], defTitle: ['דוח צ', 'דוח צ'],
+  tmplBtn: ['Copy Message', 'העתקת הודעה'], tmplHead: ['Message title', 'כותרת ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
   tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned phones', 'טלפונים לא משויכים'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No phones', 'אף טלפון'],
-  tmplHint: ['Group headings come from each phone’s Model. You can edit the text before you copy it.', 'כותרות הקבוצות נלקחות מהדגם של כל טלפון. אפשר לערוך את הטקסט לפני ההעתקה.'],
+  tmplHint: ['Copy Message on the Phones tab copies a message listing every phone by location, under a heading for each model. Paste it anywhere.', 'הכפתור "העתקת הודעה" בלשונית טלפונים מעתיק הודעה עם כל הטלפונים לפי מיקום, תחת כותרת לכל דגם. אפשר להדביק אותה בכל מקום.'],
+  tMsgCopied: ['Message copied. Paste it anywhere.', 'ההודעה הועתקה. אפשר להדביק אותה בכל מקום.'], copyFail: ['Couldn’t copy by itself here. Press and hold the text to copy it.', 'לא הצלחתי להעתיק אוטומטית. לחצו לחיצה ארוכה על הטקסט כדי להעתיק.'],
+  undo: ['Undo', 'ביטול'], tUndone: ['Undone', 'בוטל'], h_undo: ['{w} undid a change', '{w} ביטל/ה שינוי'], tRec: ['{p} is now with {n}', '{p} אצל {n} עכשיו'], alreadyTo: ['It’s already on its way to {n}.', 'הוא כבר בדרך אל {n}.'],
+  accAll: ['Accept all ({n})', 'אישור הכול ({n})'], tAccAll: ['{n} phones are now with you', '{n} טלפונים אצלך עכשיו'],
+  moveToH: ['Move to', 'העברה אל'], pInApp: ['People · they tap Accept', 'אנשים · מאשרים קבלה'], pNotApp: ['Not in the app', 'לא באפליקציה'],
+  someoneElse: ['Someone not in the app', 'מישהו שלא באפליקציה'], someonePh: ['Type a name', 'הקלידו שם'], optSomeone: ['Someone else…', 'מישהו אחר…'],
+  startName: ['Who has it?', 'אצל מי הוא?'], needWho: ['Type who has it.', 'הקלידו אצל מי הוא.'], tAdded: ['{p} added. Add the next one or close.', '{p} נוסף. אפשר להוסיף את הבא או לסגור.'],
   copyText: ['Copy text', 'העתקת הטקסט'], share: ['Share', 'שיתוף'], rPass: ['passing to {n}', 'בהעברה ל-{n}'],
   nameTitle: ['What’s your name?', 'איך קוראים לך?'], nameHint: ['People see this name when they pass you a phone.', 'זה השם שאחרים יראו כשהם מעבירים לך טלפון.'], nameGo: ['Continue', 'המשך'], nameShort: ['Enter at least 2 characters.', 'הזינו לפחות 2 תווים.'],
   pPeople: ['People', 'אנשים'], pPlaces: ['Places', 'מקומות'],
@@ -330,8 +340,8 @@ const report = (pid, status, note) => commit(pid, {status, note}, {k: 'st', stat
 // admins
 async function adminSend(pid, to) {
   const p = S.phones[pid];
-  if (p.pendingTo) throw {msg: t('already')};
-  if (p.where === 'p' && p.holder === to) throw {msg: t('sameHolder')};
+  if (p.where === 'p' && p.holder === to) { if (!p.pendingTo) throw {msg: t('sameHolder')}; await adminCx(pid); return 'cx'; }
+  if (p.pendingTo === to) throw {msg: t('alreadyTo', {n: plain(to)})};
   await commit(pid, {pendingTo: to, pendingFrom: p.where === 'p' ? p.holder : null, pendingAt: TS()}, {k: 'snd', to, from: fromOf(p)});
 }
 const adminMove = (pid, sid) => commit(pid, {where: 's', holder: null, spot: sid, holderName: null, since: TS(), ...NOPEND()}, {k: 'mv', spot: sid});
@@ -342,13 +352,52 @@ const adminCx = pid => commit(pid, NOPEND(), {k: 'cx'});
 const adminEdit = (pid, f) => commit(pid, f, {k: 'ed'});
 async function adminAdd(f, start) {
   const F = S.F, ref = F.doc(F.collection(S.db, 'phones')), b = F.writeBatch(S.db), ev = F.collection(S.db, 'events');
-  const sid = start.startsWith('s:') ? start.slice(2) : null, to = start.startsWith('p:') ? start.slice(2) : null;
-  b.set(ref, {...f, created: TS(), updatedAt: TS(), status: 'ok', note: '', where: sid ? 's' : 'n', holder: null, spot: sid, since: sid ? TS() : null, pendingTo: to, pendingFrom: null, pendingAt: to ? TS() : null});
+  const kind = start.slice(0, 2), val = start.slice(2);
+  const at = kind === 's:' ? {where: 's', spot: val} : kind === 'p:' ? {where: 'p', holder: val} : kind === 'x:' ? {where: 'x', holderName: val} : {where: 'n'};
+  b.set(ref, {...f, created: TS(), updatedAt: TS(), status: 'ok', note: '', holder: null, spot: null, holderName: null, ...at, since: at.where === 'n' ? null : TS(), ...NOPEND()});
   b.set(F.doc(ev), {pid: ref.id, k: 'add', by: S.me, at: TS()});
-  if (sid) b.set(F.doc(ev), {pid: ref.id, k: 'mv', spot: sid, by: S.me, at: TS()});
-  if (to) b.set(F.doc(ev), {pid: ref.id, k: 'snd', to, by: S.me, at: TS()});
+  const e2 = kind === 's:' ? {k: 'mv', spot: val} : kind === 'p:' ? {k: 'as', to: val} : kind === 'x:' ? {k: 'asx', note: val} : null;
+  if (e2) b.set(F.doc(ev), {...e2, pid: ref.id, by: S.me, at: TS()});
   await b.commit();
   return ref.id;
+}
+// ---------- moving phones: one tap on a destination does it, with Undo
+const SNAP = ['where', 'holder', 'spot', 'holderName', 'since', 'pendingTo', 'pendingFrom', 'pendingAt'];
+const snapOf = pid => { const p = S.phones[pid] || {}, o = {}; for (const k of SNAP) o[k] = p[k] === undefined ? null : p[k]; return o; };
+function defModel() {
+  const c = {};
+  for (const p of Object.values(S.phones)) { const m = String(p.model || '').trim(); if (m) c[m] = (c[m] || 0) + 1; }
+  return Object.keys(c).sort((a, b) => c[b] - c[a] || byName(a, b))[0] || '';
+}
+const xNames = (ex = '') => [...new Set(Object.values(S.phones).filter(p => p.where === 'x' && p.holderName).map(p => String(p.holderName).trim()))].filter(n => n && nm(n) !== nm(ex)).sort(byName);
+const xItems = (ex = '') => xNames(ex).map(n => ({id: 'x:' + n, text: n, html: `<span><bdi>${esc(n)}</bdi></span>`}));
+async function adminGo(pid, tg, direct) {
+  const p = S.phones[pid];
+  if (!p) return;
+  const prev = snapOf(pid), name = pn(p), v = tg.slice(2);
+  let msg = '';
+  const ok = await run(async () => {
+    if (tg.startsWith('s:')) { await adminMove(pid, v); msg = t('tBack', {p: name, s: spotName(v)}); }
+    else if (tg.startsWith('x:')) { await adminFixName(pid, v); msg = t('tRec', {p: name, n: '<bdi>' + esc(v) + '</bdi>'}); }
+    else if (direct) { await adminFix(pid, tg); msg = t('tRec', {p: name, n: who(v)}); }
+    else msg = (await adminSend(pid, v)) === 'cx' ? esc(t('tSaved')) : t('tSent', {n: who(v)});
+  });
+  if (ok) { closeSheet(); toast(msg, () => commit(pid, prev, {k: 'undo'})); }
+}
+async function memberGo(pid, tg) {
+  const p = S.phones[pid];
+  if (!p) return;
+  const name = pn(p), v = tg.slice(2);
+  if (tg.startsWith('s:')) { if (await run(() => putBack(pid, v))) { closeSheet(); toast(t('tBack', {p: name, s: spotName(v)})); } }
+  else if (await run(() => offerTo(pid, v))) { closeSheet(); toast(t('tSent', {n: who(v)}), () => cancelOffer(pid)); }
+}
+async function acceptAll(list) {
+  const F = S.F, b = F.writeBatch(S.db);
+  for (const p of list) {
+    b.update(P(p.pid), {where: 'p', holder: S.me, spot: null, since: TS(), ...NOPEND(), updatedAt: TS()});
+    b.set(F.doc(F.collection(S.db, 'events')), clean({k: 'acc', from: p.pendingFrom || fromOf(p), pid: p.pid, by: S.me, at: TS()}));
+  }
+  await b.commit();
 }
 const setRole = (uid, role) => S.F.updateDoc(S.F.doc(S.db, 'users', uid), {role});
 const dupSerial = (serial, except) => Object.entries(S.phones).some(([pid, p]) => pid !== except && norm(p.serial) === norm(serial));
@@ -399,15 +448,16 @@ const FL = {all: () => true, people: x => (x.p.where === 'p' || x.p.where === 'x
 const pageUrl = () => location.origin + location.pathname;
 const VIEW = {
   mine: {
-    skel: () => `<section class="sec"><h2>${esc(t('sWait'))}</h2><div class="list" id="wait"></div></section><section class="sec"><h2>${esc(t('sWith'))}</h2><div class="list" id="with"></div></section>`,
+    skel: () => `<section class="sec"><h2>${esc(t('sWait'))}</h2><div id="accAll"></div><div class="list" id="wait"></div></section><section class="sec"><h2>${esc(t('sWith'))}</h2><div class="list" id="with"></div></section>`,
     fill() {
       const inc = incoming(), my = myPhones();
+      $('#accAll').innerHTML = inc.length > 1 ? `<button type="button" class="btn hot wide" data-a="accall" id="accAllBtn" style="margin-bottom:10px">${esc(t('accAll', {n: inc.length}))}</button>` : '';
       $('#wait').innerHTML = inc.length ? inc.map(incCard).join('') : `<p class="empty">${esc(t('eWait'))}</p>`;
       $('#with').innerHTML = my.length ? my.map(myCard).join('') : `<p class="empty">${esc(t('eWith'))}</p>`;
     }
   },
   all: {
-    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button><button class="btn" type="button" data-a="tmpl" id="tmplBtn">${ICON.list}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="import" id="importBtn">${ICON.plus}${esc(t('importBtn'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button><button class="btn" type="button" data-a="import" id="importBtn">${ICON.list}${esc(t('importBtn'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
@@ -456,12 +506,16 @@ const VIEW = {
   },
   setup: {
     skel: () => `<section class="sec"><h2>${esc(t('spots'))}</h2><form id="spotForm" class="row2"><input id="spotName" placeholder="${esc(t('spotPh'))}" maxlength="60" aria-label="${esc(t('spots'))}"><button class="btn pri" type="submit">${ICON.plus}${esc(t('addSpot'))}</button></form><div class="list" id="slist" style="margin-top:12px"></div></section>
+<section class="sec"><h2>${esc(t('tmplBtn'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('tmplHint'))}</p><form id="msgForm" class="field"><label for="msgTitle">${esc(t('tmplHead'))}</label><div class="row2"><input id="msgTitle" maxlength="80"><button class="btn" type="submit">${esc(t('save'))}</button></div></form><p class="grp">${esc(t('tmplTick'))}</p><div class="fl" id="msgTick" style="margin-top:6px"></div></section>
 <section class="sec"><h2>${esc(t('lateAfter'))}</h2><form id="cfgForm" class="row2"><input id="lateDays" type="number" min="0" max="365" inputmode="numeric" aria-label="${esc(t('days'))}"><button class="btn" type="submit">${esc(t('save'))}</button></form><p class="empty">${esc(t('days'))}</p></section>
 <section class="sec"><h2>${esc(t('labels'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('labelsHint'))}</p><button class="btn" type="button" data-a="labels">${esc(t('printLabels'))}</button></section>
 <p class="note">${esc(t('privacy'))}</p>`,
     fill() {
       const ld = $('#lateDays');
       if (ld && D.activeElement !== ld) ld.value = lateDays();
+      const mt = $('#msgTitle'), tk = tickRule();
+      if (mt && D.activeElement !== mt) mt.value = S.cfg.reportTitle || t('defTitle');
+      $('#msgTick').innerHTML = ['free', 'issue', 'none'].map(k => `<button type="button" data-a="mtick" data-id="${k}" aria-pressed="${tk === k}">${esc(t('tick_' + k))}</button>`).join('');
       const cnt = {};
       for (const p of Object.values(S.phones)) if (p.where === 's' && p.spot) cnt[p.spot] = (cnt[p.spot] || 0) + 1;
       const ids = Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name));
@@ -534,6 +588,7 @@ function paint() {
   if (main.dataset.v !== v + lang) { main.innerHTML = app ? VIEW[v].skel() : (GATE[S.phase] || GATE.boot)(); main.dataset.v = v + lang; }
   if (app) VIEW[v].fill();
   if (S.sheet && S.sheet.live) S.sheet.render();
+  linkImport();
 }
 let pt = 0;
 const schedule = () => { if (pt) return; pt = setTimeout(() => { pt = 0; paint(); }, 16); };
@@ -543,23 +598,30 @@ const head = title => `<header class="sh"><h2>${title}</h2><button class="x" typ
 function openSheet(html, state) { if (!state || !state.events) stopEvents(); S.sheet = state || {live: false}; $('#sbody').innerHTML = html; $('#sheet').hidden = false; D.body.classList.add('lock'); }
 function closeSheet() { stopEvents(); $('#sheet').hidden = true; S.sheet = null; D.body.classList.remove('lock'); }
 const personItems = ex => members(ex).sort((a, b) => byName(plain(a), plain(b))).map(id => ({id, text: plain(id), html: avatar(id) + `<span>${who(id)}</span>`}));
-const destGroups = (exPeople, exSpot) => [{label: t('pPeople'), items: personItems(exPeople).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pPlaces'), items: spotItems('s:').filter(i => i.id !== 's:' + exSpot)}];
 const spotItems = (pre = '') => Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name)).map(id => ({id: pre + id, text: S.spots[id].name || '', html: `<span>${spotName(id)}</span>`}));
+const placeBtns = (items, empty) => (items.length ? `<div class="qplaces">${items.map(i => `<button type="button" class="btn" data-a="go" data-id="${esc(i.id)}">${i.html}</button>`).join('')}</div>` : empty ? `<p class="empty">${esc(t(empty))}</p>` : '');
+const findBox = () => `<input id="pq" type="search" placeholder="${esc(t('findPerson'))}" autocomplete="off" aria-label="${esc(t('findPerson'))}" style="margin-top:12px">`;
+const someoneForm = () => `<form id="xForm" class="field" style="margin-top:14px"><label for="xIn">${esc(t('someoneElse'))}</label><div class="row2"><input id="xIn" maxlength="60" autocomplete="off" placeholder="${esc(t('someonePh'))}"><button class="btn" type="submit">${esc(t('save'))}</button></div></form>`;
+// every option is a button that acts on the first tap
 function picker(o) {
-  openSheet(head(o.title) + (o.hint ? `<p class="empty">${o.hint}</p>` : '') + (o.search ? `<input id="pq" type="search" placeholder="${esc(t('findPerson'))}" autocomplete="off" aria-label="${esc(t('findPerson'))}">` : '') + `<div class="opts" id="opts"></div><button class="btn pri wide" type="button" data-a="pick" id="pgo" disabled>${o.btn}</button>`, {live: false, sel: null, ...o});
+  const places = o.places ? spotItems('s:').filter(i => i.id !== 's:' + (o.exSpot || '')) : [];
+  openSheet(head(o.title) + (o.hint ? `<p class="empty">${o.hint}</p>` : '') + (o.places && (places.length || o.noPlaces) ? `<p class="grp">${esc(t('pPlaces'))}</p>` + placeBtns(places, o.noPlaces) : '')
+    + findBox() + `<div class="opts free" id="opts"></div>` + (o.someone ? someoneForm() : ''), {live: false, ...o});
   paintOpts();
 }
 function paintOpts() {
-  const s = S.sheet, qq = ($('#pq')?.value || '').trim().toLowerCase();
+  const s = S.sheet, box = $('#opts');
+  if (!s || !box) return;
+  const q = $('#pq'), qq = (q?.value || '').trim().toLowerCase(), groups = (typeof s.groups === 'function' ? s.groups() : s.groups) || [];
+  if (q) q.hidden = groups.reduce((n, g) => n + g.items.length, 0) < 7 && !qq;
   let h = '';
-  for (const g of s.groups) {
+  for (const g of groups) {
     const items = g.items.filter(i => !qq || i.text.toLowerCase().includes(qq));
     if (!items.length) continue;
     if (g.label) h += `<p class="grp">${esc(g.label)}</p>`;
-    h += items.map(i => `<button type="button" class="opt" data-a="opt" data-id="${esc(i.id)}" aria-pressed="${s.sel === i.id}">${i.html}</button>`).join('');
+    h += items.map(i => `<button type="button" class="opt" data-a="go" data-id="${esc(i.id)}">${i.html}</button>`).join('');
   }
-  $('#opts').innerHTML = h || `<p class="empty">${esc(t(s.groups.some(g => g.items.length) ? 'noMatchP' : s.empty || 'noMatchP'))}</p>`;
-  $('#pgo').disabled = !s.sel;
+  box.innerHTML = h || (qq ? `<p class="empty">${esc(t('noMatchP'))}</p>` : s.empty ? `<p class="empty">${esc(t(s.empty))}</p>` : '');
 }
 function openStatus(pid, mode) {
   const admin = mode === 'admin', p = S.phones[pid];
@@ -568,21 +630,28 @@ function openStatus(pid, mode) {
   openSheet(head(admin ? t('statusOf', {p: pn(p)}) : t('whatsWrong', {p: pn(p)})) + `<div class="opts" id="sopts">${opts.map(k => `<button type="button" class="opt" data-a="sopt" data-id="${k}" aria-pressed="${sel === k}">${esc(t(k === 'ok' && !admin ? 'fine' : 'st_' + k))}</button>`).join('')}</div><textarea id="snote" rows="2" maxlength="300" placeholder="${esc(t('notePh'))}" aria-label="${esc(t('notes'))}">${esc(admin ? p.note || '' : '')}</textarea><p></p><button class="btn pri wide" type="button" data-a="ssave" data-id="${esc(pid)}" id="pgo"${sel ? '' : ' disabled'}>${esc(t('save'))}</button>`,
     {live: false, sel, mode, after: admin ? () => openDetail(pid) : null});
 }
+// admins: tapping a phone opens this sheet; one more tap on a place or person moves it
 function openDetail(pid) {
   if (!S.phones[pid]) return;
-  openSheet('', {live: true, events: true, render: () => { if (!S.phones[pid]) { closeSheet(); return; } const b = $('#sbody'), y = b.scrollTop; b.innerHTML = detailHtml(pid); b.scrollTop = y; }});
+  const acts = [['st', 'aStatus'], ['fix', 'aFix'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
+  openSheet(`<div id="dHead"></div><h3>${esc(t('moveToH'))}</h3><div id="dPlaces"></div>${findBox()}<div class="opts free" id="opts"></div>${someoneForm()}
+<div class="grid2">${acts.map(([a, k]) => `<button type="button" class="btn${a === 'del' ? ' danger' : ''}" data-a="${a}" data-id="${esc(pid)}">${esc(t(k))}</button>`).join('')}</div>
+<h3>${esc(t('history'))}</h3><ol class="hist" id="dHist"></ol>`, {live: true, events: true, pid, go: tg => adminGo(pid, tg), render: () => renderDetail(pid),
+    groups: () => { const p = S.phones[pid] || {}; return [{label: t('pInApp'), items: personItems([p.where === 'p' ? p.holder : '', p.pendingTo || ''].filter(Boolean)).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pNotApp'), items: xItems(p.where === 'x' ? p.holderName : '')}]; }});
   watchEvents(pid);
-  S.sheet.render();
+  renderDetail(pid);
 }
-function detailHtml(pid) {
-  const x = look(pid), p = x.p, ev = Object.values(S.events).filter(e => e && L['h_' + e.k]).sort((a, b) => ms(b.at) - ms(a.at));
+function renderDetail(pid) {
+  const p = S.phones[pid];
+  if (!p) { closeSheet(); return; }
+  const x = look(pid), ev = Object.values(S.events).filter(e => e && L['h_' + e.k]).sort((a, b) => ms(b.at) - ms(a.at));
   const kv = [['serial', p.serial, 1], ['model', p.model], ['alt', p.alt, 1], ['notes', p.notes]].filter(r => r[1]).map(([k, v, n]) => `<dt>${esc(t(k))}</dt><dd${n ? ' class="num"' : ''}>${esc(v)}</dd>`).join('');
   const tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
-  const acts = [['snd', 'aSend'], ['st', 'aStatus'], ['fix', 'aFix'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
-  return head(pn(p)) + `<dl class="kv">${kv}</dl><h3>${esc(t('where'))}</h3><p style="margin:0">${whereHtml(p)}${tail}</p>${p.note ? `<p class="meta">“${esc(p.note)}”</p>` : ''}${chips(p.status, x.late, x.way)}
-${x.way ? `<div class="acts"><button type="button" class="btn" data-a="cxt" data-id="${esc(pid)}">${esc(t('aCx'))}</button></div>` : ''}
-<div class="grid2">${acts.map(([a, k]) => `<button type="button" class="btn${a === 'del' ? ' danger' : ''}" data-a="${a}" data-id="${esc(pid)}">${esc(t(k))}</button>`).join('')}</div>
-<h3>${esc(t('history'))}</h3><ol class="hist">${ev.length ? ev.slice(0, 80).map(evLine).join('') : `<li class="empty">${esc(t('noHist'))}</li>`}</ol>`;
+  $('#dHead').innerHTML = head(pn(p)) + `<dl class="kv">${kv}</dl><h3>${esc(t('where'))}</h3><p style="margin:0">${whereHtml(p)}${tail}</p>${p.note ? `<p class="meta">“${esc(p.note)}”</p>` : ''}${chips(p.status, x.late, x.way)}
+${x.way ? `<div class="acts"><button type="button" class="btn" data-a="cxt" data-id="${esc(pid)}">${esc(t('aCx'))}</button></div>` : ''}`;
+  $('#dPlaces').innerHTML = placeBtns(spotItems('s:').filter(i => !(p.where === 's' && i.id === 's:' + p.spot)), 'noSpotsAdmin');
+  paintOpts();
+  $('#dHist').innerHTML = ev.length ? ev.slice(0, 80).map(evLine).join('') : `<li class="empty">${esc(t('noHist'))}</li>`;
 }
 function openPerson(uid) {
   const u = S.users[uid];
@@ -600,6 +669,34 @@ ${fld('f_label', 'label', p.label, ` placeholder="${esc(t('labelPh'))}"`)}${fld(
 <div class="field"><label for="f_notes">${esc(t('notes'))}</label><textarea id="f_notes" rows="2" maxlength="300">${esc(p.notes || '')}</textarea></div>
 ${isNew ? `<div class="field"><label for="f_start">${esc(t('startsIn'))}</label><select id="f_start"><option value="">${esc(t('optNone'))}</option>${sp.length ? `<optgroup label="${esc(t('optSpots'))}">${sp.map(id => `<option value="s:${esc(id)}">${esc(S.spots[id].name)}</option>`).join('')}</optgroup>` : ''}${pp.length ? `<optgroup label="${esc(t('optSend'))}">${pp.map(id => `<option value="p:${esc(id)}">${esc(plain(id))}</option>`).join('')}</optgroup>` : ''}</select></div>` : ''}
 <p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('save'))}</button></form>`;
+}
+function addFormHtml(serial = '') {
+  const last = ls.get('pt-start'), sp = Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name)), pp = members().sort((a, b) => byName(plain(a), plain(b))), xs = xNames();
+  const cur = new Set(['', ...sp.map(i => 's:' + i), ...pp.map(i => 'p:' + i), ...xs.map(n => 'x:' + n)]).has(last) ? last : '';
+  const o = (v, txt) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(txt)}</option>`;
+  const grp = (label, arr) => (arr.length ? `<optgroup label="${esc(label)}">${arr.join('')}</optgroup>` : '');
+  return `<form id="addForm" novalidate><p class="note" id="fok" role="status" hidden style="margin-bottom:12px"></p>
+<div class="field"><label for="f_serial">${esc(t('serial'))}</label><div class="row2"><input id="f_serial" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(serial)}"><button type="button" class="btn" data-a="fscan" aria-label="${esc(t('scan'))}">${ICON.cam}</button></div></div>
+<div class="field"><label for="f_label">${esc(t('label'))}</label><input id="f_label" maxlength="60" autocomplete="off" placeholder="${esc(t('labelPh'))}"></div>
+<div class="field"><label for="f_start">${esc(t('startsIn'))}</label><select id="f_start">${o('', t('optNone'))}${grp(t('pPlaces'), sp.map(id => o('s:' + id, S.spots[id].name)))}${grp(t('pPeople'), pp.map(id => o('p:' + id, plain(id))))}${grp(t('pNotApp'), [...xs.map(n => o('x:' + n, n)), o('x?', t('optSomeone'))])}</select></div>
+<div class="field" id="f_xwrap" hidden><label for="f_xname">${esc(t('startName'))}</label><input id="f_xname" maxlength="60" autocomplete="off"></div>
+<p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${ICON.plus}${esc(t('add'))}</button></form>`;
+}
+async function submitAdd(f) {
+  const v = id => (f.querySelector('#' + id)?.value || '').trim(), err = $('#ferr');
+  const serial = v('f_serial'), label = v('f_label') || serial;
+  let start = v('f_start');
+  if (!serial) { err.textContent = t('needSerial'); return; }
+  if (dupSerial(serial)) { err.textContent = t('dupSerial'); return; }
+  if (start === 'x?') { const n = v('f_xname').slice(0, 60); if (!n) { err.textContent = t('needWho'); return; } start = 'x:' + n; }
+  if (await run(() => adminAdd({serial, label, model: defModel(), alt: '', notes: ''}, start))) {
+    ls.set('pt-start', start);
+    const ok = $('#fok');
+    if (ok) { ok.innerHTML = '✓ ' + t('tAdded', {p: '<bdi>' + esc(label) + '</bdi>'}); ok.hidden = false; }
+    err.textContent = '';
+    const sf = $('#f_serial'), lf = $('#f_label');
+    if (sf) { sf.value = ''; lf.value = ''; sf.focus(); }
+  }
 }
 async function submitPhone(f, isNew) {
   const v = id => (f.querySelector('#' + id)?.value || '').trim();
@@ -635,17 +732,24 @@ function reportText(title, tick) {
   lines.push('', '####');
   return lines.join('\n');
 }
-function openTemplate() {
-  const title = S.cfg.reportTitle || t('defTitle'), tick = ['free', 'issue', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free';
-  openSheet(head(esc(t('tmplBtn'))) + `<div class="field"><label for="rTitle">${esc(t('tmplHead'))}</label><input id="rTitle" maxlength="80" value="${esc(title)}"></div>
-<p class="grp">${esc(t('tmplTick'))}</p><div class="fl" id="rTick">${['free', 'issue', 'none'].map(k => `<button type="button" data-a="rtick" data-id="${k}" aria-pressed="${tick === k}">${esc(t('tick_' + k))}</button>`).join('')}</div>
-<textarea id="rText" rows="14" dir="auto" spellcheck="false" aria-label="${esc(t('tmplBtn'))}"></textarea><p class="empty">${esc(t('tmplHint'))}</p>
-<div class="acts"><button type="button" class="btn pri" data-a="rcopy">${esc(t('copyText'))}</button>${navigator.share ? `<button type="button" class="btn" data-a="rshare">${esc(t('share'))}</button>` : ''}</div>`, {live: false, tick});
-  $('#rText').value = reportText(title, tick);
+const tickRule = () => (['free', 'issue', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free');
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+  try {
+    const ta = D.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    D.body.appendChild(ta); ta.select();
+    const ok = D.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
 }
-function keepReportPrefs() {
-  const title = ($('#rTitle')?.value || '').trim(), tick = S.sheet?.tick;
-  if (title && (title !== S.cfg.reportTitle || tick !== S.cfg.reportTick)) S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {reportTitle: title, reportTick: tick}, {merge: true}).catch(() => {});
+async function copyReport() {
+  const txt = reportText(S.cfg.reportTitle || t('defTitle'), tickRule());
+  if (await copyText(txt)) { toast(esc(t('tMsgCopied'))); return; }
+  openSheet(head(esc(t('tmplBtn'))) + `<p class="empty">${esc(t('copyFail'))}</p><textarea id="rText" rows="14" dir="auto" spellcheck="false" readonly aria-label="${esc(t('tmplBtn'))}">${esc(txt)}</textarea>${navigator.share ? `<div class="acts"><button type="button" class="btn pri" data-a="rshare">${esc(t('share'))}</button></div>` : ''}`);
+  const a = $('#rText');
+  a.focus(); a.select();
 }
 
 // ---------- import a pasted list (admins): "•  [ ] 1. 2179 - חמ״ל" per line
@@ -677,10 +781,32 @@ function importRows() {
   const model = ($('#impModel')?.value || '').trim();
   return parseList($('#impText')?.value).map(r => ({...r, model: r.model || model, to: resolveWhere(r.where), pid: Object.keys(S.phones).find(pid => norm(S.phones[pid].serial) === norm(r.id)) || null}));
 }
-function openImport() {
-  openSheet(head(esc(t('importBtn'))) + `<p class="empty">${esc(t('importHint'))}</p><textarea id="impText" rows="7" dir="auto" spellcheck="false" aria-label="${esc(t('importBtn'))}"></textarea>
-<div class="field" style="margin-top:12px"><label for="impModel">${esc(t('importModel'))}</label><input id="impModel" maxlength="60" value="ליונט"></div>
-<div id="impPrev"></div><button class="btn pri wide" type="button" data-a="impgo" id="impGo" disabled style="margin-top:12px">${esc(t('importGo', {n: 0}))}</button>`);
+function openImport(text = '') {
+  openSheet(head(esc(t('importBtn'))) + `<p class="empty">${esc(t('importHint'))}</p><textarea id="impText" rows="6" dir="auto" spellcheck="false" aria-label="${esc(t('importBtn'))}">${esc(text)}</textarea>
+<div class="field" style="margin-top:12px"><label for="impModel">${esc(t('importModel'))}</label><input id="impModel" maxlength="60" value="${esc(defModel() || 'ליונט')}"></div>
+<button class="btn pri wide" type="button" data-a="impgo" id="impGo" disabled>${esc(t('importGo', {n: 0}))}</button><div id="impPrev" style="margin-top:6px"></div>`, {live: true, render: paintImport});
+  paintImport();
+}
+// a link ending in #add=<list> opens the import for an admin, once, after the data has loaded
+function grabLink() {
+  const m = /^#add=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return;
+  try {
+    const b = m[1].replace(/-/g, '+').replace(/_/g, '/'), bin = atob(b + '='.repeat((4 - b.length % 4) % 4));
+    ls.set('pt-add', JSON.stringify({txt: new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))), at: Date.now()}));
+  } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function linkImport() {
+  if (S.phase !== 'app' || !S.admin || S.sheet || !S.phonesKnown || !S.usersKnown || !S.spotsKnown || !(S.cfgSeeded || !S.spotsEmpty)) return;
+  const raw = ls.get('pt-add');
+  if (!raw) return;
+  ls.set('pt-add', '');
+  let d = null;
+  try { d = JSON.parse(raw); } catch (e) {}
+  if (!d || !d.txt || now() - (d.at || 0) > 3 * DAY) return;
+  if (S.tab !== 'all') { S.tab = 'all'; paint(); }
+  openImport(d.txt);
 }
 function paintImport() {
   const rows = importRows(), label = to => (to.where === 's' ? `<bdi>${esc(S.spots[to.spot].name)}</bdi> · ${esc(t('isPlace'))}` : to.where === 'p' ? `${who(to.holder)} · ${esc(t('isPerson'))}` : to.where === 'x' ? `<bdi>${esc(to.holderName)}</bdi> · ${esc(t('notInApp'))}` : esc(t('unplaced')));
@@ -828,8 +954,13 @@ function handleCode(raw) {
 }
 
 // ---------- feedback
-let tt = 0;
-function toast(html) { const el = $('#toast'); el.innerHTML = html; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 4500); }
+let tt = 0, undoFn = null;
+function toast(html, undo) {
+  const el = $('#toast');
+  undoFn = undo || null;
+  el.innerHTML = `<span>${html}</span>` + (undo ? `<button type="button" class="tbtn" data-a="undo">${esc(t('undo'))}</button>` : '');
+  el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; undoFn = null; }, undo ? 8000 : 4500);
+}
 async function run(fn, okMsg) {
   if (S.busy) return false;
   S.busy = true; D.body.classList.add('busy');
@@ -856,16 +987,17 @@ D.addEventListener('click', async e => {
     case 'fscan': openCam('field'); break;
     case 'camclose': closeCam(); break;
     case 'photo': $('#file').click(); break;
-    case 'add': openSheet(head(esc(t('add'))) + phoneForm({}, true)); break;
-    case 'addcode': openSheet(head(esc(t('add'))) + phoneForm({serial: id}, true)); break;
+    case 'add': openSheet(head(esc(t('add'))) + addFormHtml()); break;
+    case 'addcode': openSheet(head(esc(t('add'))) + addFormHtml(id)); break;
+    case 'accall': { const inc = incoming(); if (inc.length) await run(() => acceptAll(inc), esc(t('tAccAll', {n: inc.length}))); break; }
+    case 'go': if (s && s.go) await s.go(id); break;
+    case 'undo': { const f = undoFn; undoFn = null; $('#toast').hidden = true; if (f) await run(f, esc(t('tUndone'))); break; }
     case 'acc': if (ph && await run(() => accept({...ph, pid: id}), t('tAccepted', {p: pn(ph)}))) closeSheet(); break;
     case 'dec': if (ph && await run(() => decline({...ph, pid: id}), esc(t('tDeclined')))) closeSheet(); break;
-    case 'pass': if (ph) picker({title: t('passTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: destGroups([S.me], ''), btn: esc(t('send')), search: true, empty: 'noPeople',
-      onPick: tg => (tg.startsWith('s:') ? run(() => putBack(id, tg.slice(2)), t('tBack', {p: pn(ph), s: spotName(tg.slice(2))})) : run(() => offerTo(id, tg.slice(2)), t('tSent', {n: who(tg.slice(2))})))}); break;
+    case 'pass': if (ph) picker({title: t('passTo', {p: pn(ph)}), hint: esc(t('passHint')), places: true, noPlaces: 'noSpots', empty: 'noPeople',
+      groups: [{label: t('pPeople'), items: personItems([S.me]).map(i => ({...i, id: 'p:' + i.id}))}], go: tg => memberGo(id, tg)}); break;
     case 'rep': openStatus(id, 'mine'); break;
     case 'cxo': if (await run(() => cancelOffer(id))) closeSheet(); break;
-    case 'opt': if (s) { s.sel = id; paintOpts(); } break;
-    case 'pick': if (s && s.sel && await s.onPick(s.sel)) { if (s.after) s.after(); else closeSheet(); } break;
     case 'sopt': if (s) { s.sel = id; D.querySelectorAll('#sopts .opt').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.id === id))); $('#pgo').disabled = false; } break;
     case 'ssave': {
       if (!s || !s.sel) break;
@@ -875,12 +1007,8 @@ D.addEventListener('click', async e => {
     }
     case 'det': openDetail(id); break;
     case 'person': openPerson(id); break;
-    case 'snd': if (ph) picker({title: t('sendTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: destGroups(ph.where === 'p' && ph.holder ? [ph.holder] : [], ph.where === 's' ? ph.spot : ''), btn: esc(t('send')), search: true, empty: 'noPeople', after: () => openDetail(id),
-      onPick: tg => (tg.startsWith('s:') ? run(() => adminMove(id, tg.slice(2)), t('tBack', {p: pn(ph), s: spotName(tg.slice(2))})) : run(() => adminSend(id, tg.slice(2)), t('tSent', {n: who(tg.slice(2))})))}); break;
-    case 'fix': if (ph) {
-      picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), groups: [{label: t('tPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('spots'), items: spotItems('s:')}], btn: esc(t('save')), search: true, after: () => openDetail(id), onPick: tg => run(() => adminFix(id, tg), esc(t('tSaved')))});
-      $('#sbody').insertAdjacentHTML('beforeend', `<form id="fixText" data-id="${esc(id)}" class="field" style="margin-top:16px"><label for="fixName">${esc(t('fixName'))}</label><div class="row2"><input id="fixName" maxlength="60" autocomplete="off" value="${esc(ph.where === 'x' ? ph.holderName || '' : '')}"><button class="btn" type="submit">${esc(t('save'))}</button></div></form>`);
-    } break;
+    case 'fix': if (ph) picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), places: true, noPlaces: 'noSpotsAdmin', someone: true,
+      groups: () => [{label: t('pPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pNotApp'), items: xItems('')}], go: tg => adminGo(id, tg, true)}); break;
     case 'import': openImport(); break;
     case 'impgo': { const rows = importRows(); if (rows.length && await run(() => doImport(rows), t('tImported', {n: rows.length}))) closeSheet(); break; }
     case 'st': openStatus(id, 'admin'); break;
@@ -896,10 +1024,9 @@ D.addEventListener('click', async e => {
       break;
     }
     case 'uninv': run(() => S.F.deleteDoc(S.F.doc(S.db, 'invites', id)), esc(t('tSaved'))); break;
-    case 'tmpl': openTemplate(); break;
-    case 'rtick': if (s) { s.tick = id; D.querySelectorAll('#rTick button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.id === id))); $('#rText').value = reportText($('#rTitle').value, id); } break;
-    case 'rcopy': { const txt = $('#rText').value; keepReportPrefs(); try { await navigator.clipboard.writeText(txt); toast(esc(t('tCopied'))); } catch (err) { const a2 = $('#rText'); a2.focus(); a2.select(); } break; }
-    case 'rshare': { keepReportPrefs(); try { await navigator.share({text: $('#rText').value}); } catch (err) {} break; }
+    case 'tmpl': copyReport(); break;
+    case 'mtick': run(() => S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {reportTick: id}, {merge: true}), esc(t('tSaved'))); break;
+    case 'rshare': { try { await navigator.share({text: $('#rText').value}); } catch (err) {} break; }
     case 'labels': printLabels(Object.keys(S.phones).sort((x, y) => byName(S.phones[x].label || S.phones[x].serial, S.phones[y].label || S.phones[y].serial))); break;
     case 'sren': openSheet(head(esc(t('rename'))) + `<form id="renForm" data-id="${esc(id)}" class="row2"><input id="renIn" maxlength="60" value="${esc(S.spots[id]?.name || '')}" aria-label="${esc(t('rename'))}"><button class="btn pri" type="submit">${esc(t('save'))}</button></form>`); break;
     case 'sdel': {
@@ -918,17 +1045,21 @@ D.addEventListener('keydown', e => {
 D.addEventListener('input', e => {
   if (e.target.id === 'q') { S.q = e.target.value; VIEW.all.fill(); }
   else if (e.target.id === 'pq') paintOpts();
-  else if (e.target.id === 'rTitle' && S.sheet) $('#rText').value = reportText(e.target.value, S.sheet.tick);
   else if (e.target.id === 'impText' || e.target.id === 'impModel') paintImport();
+});
+D.addEventListener('change', e => {
+  if (e.target.id === 'f_start') { const x = e.target.value === 'x?'; $('#f_xwrap').hidden = !x; if (x) $('#f_xname').focus(); }
 });
 D.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, F = S.F;
-  if (f.id === 'addForm' || f.id === 'editForm') submitPhone(f, f.id === 'addForm');
+  if (f.id === 'addForm') submitAdd(f);
+  else if (f.id === 'editForm') submitPhone(f, false);
+  else if (f.id === 'xForm') { const v = $('#xIn').value.trim().slice(0, 60); if (v && S.sheet && S.sheet.go) S.sheet.go('x:' + v); }
+  else if (f.id === 'msgForm') { const v = $('#msgTitle').value.trim().slice(0, 80); if (v) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {reportTitle: v}, {merge: true}), esc(t('tSaved'))); }
   else if (f.id === 'camFind') { const v = $('#camSerial').value.trim(); if (v) { closeCam(); handleCode(v); } }
   else if (f.id === 'spotForm') { const v = $('#spotName').value.trim(); if (v && await run(() => F.setDoc(F.doc(F.collection(S.db, 'spots')), {name: v}), esc(t('tSaved')))) $('#spotName').value = ''; }
   else if (f.id === 'cfgForm') { const raw = $('#lateDays').value; if (raw === '') return; const n = Math.max(0, Math.min(365, Math.round(Number(raw)))); if (Number.isFinite(n)) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {overdueDays: n}, {merge: true}), esc(t('tSaved'))); }
-  else if (f.id === 'fixText') { const v = $('#fixName').value.trim().slice(0, 60), pid = f.dataset.id; if (v && await run(() => adminFixName(pid, v), esc(t('tSaved')))) openDetail(pid); }
   else if (f.id === 'renForm') { const v = $('#renIn').value.trim(); if (v && await run(() => F.updateDoc(F.doc(S.db, 'spots', f.dataset.id), {name: v}), esc(t('tSaved')))) closeSheet(); }
   else if (f.id === 'invForm') {
     const em = $('#invEmail').value.trim().toLowerCase(), role = $('#invRole').value === 'admin' ? 'admin' : 'user';
@@ -984,7 +1115,7 @@ const toMap = snap => { const o = {}; snap.forEach(d => { o[d.id] = d.data({serv
 function teardownData() {
   for (const u of S.unsubs) { try { u(); } catch (e) {} }
   stopEvents();
-  S.unsubs = []; S.errs = {}; S.cfgKnown = S.spotsKnown = S.cfgSeeded = S.spotsEmpty = false;
+  S.unsubs = []; S.errs = {}; S.cfgKnown = S.spotsKnown = S.cfgSeeded = S.spotsEmpty = S.phonesKnown = S.usersKnown = false;
   S.cfg = {}; S.spots = {}; S.users = {}; S.emails = {}; S.invites = {}; S.phones = {}; S.ph1 = {}; S.ph2 = {};
 }
 function subscribeData() {
@@ -993,10 +1124,10 @@ function subscribeData() {
   on('cfg', F.doc(db, 'config', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; S.cfgKnown = !s.metadata?.fromCache; S.cfgSeeded = !!S.cfg.placesSeeded; seedPlaces(); });
   on('spots', F.collection(db, 'spots'), s => { S.spots = toMap(s); S.spotsKnown = !s.metadata?.fromCache; S.spotsEmpty = s.empty; seedPlaces(); });
   if (S.admin) {
-    on('users', F.collection(db, 'users'), s => { S.users = toMap(s); });
+    on('users', F.collection(db, 'users'), s => { S.users = toMap(s); S.usersKnown = !s.metadata?.fromCache; });
     on('emails', F.collection(db, 'emails'), s => { S.emails = toMap(s); });
     on('invites', F.collection(db, 'invites'), s => { S.invites = toMap(s); });
-    on('phones', F.collection(db, 'phones'), s => { S.phones = toMap(s); });
+    on('phones', F.collection(db, 'phones'), s => { S.phones = toMap(s); S.phonesKnown = !s.metadata?.fromCache; });
   } else {
     on('users', F.query(F.collection(db, 'users'), F.where('role', 'in', ['user', 'admin'])), s => { S.users = toMap(s); });
     on('ph1', F.query(F.collection(db, 'phones'), F.where('holder', '==', S.me)), s => { const old = S.ph1; S.ph1 = toMap(s); S.phones = {...S.ph1, ...S.ph2}; passResults(old, S.ph1); });
@@ -1085,6 +1216,7 @@ async function boot() {
     else { if (S.phase !== 'confirm') S.phase = 'signin'; paint(); }
   });
 }
+grabLink();
 boot();
 </script>
 </body>
