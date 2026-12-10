@@ -207,8 +207,8 @@ const L = {
   fl_all: ['All', 'הכול'], fl_people: ['With people', 'אצל אנשים'], fl_store: ['At places', 'במקומות'], fl_way: ['On the way', 'בדרך'], fl_issue: ['Problems', 'בעיות'], fl_late: ['Overdue', 'באיחור'], fl_none: ['Not placed', 'לא שובצו'],
   eAll: ['No phones yet. Add your first one with “Add phone”.', 'עדיין אין טלפונים. הוסיפו את הראשון בכפתור „הוספת טלפון”.'], eMatch: ['No phones match.', 'אין טלפונים שתואמים לחיפוש.'],
   withN: ['With {n}', 'אצל {n}'], withYou: ['With you', 'אצלך'], inS: ['At {s}', 'ב-{s}'], wayFT: ['On the way · {a} → {b}', 'בדרך · מ-{a} אל {b}'], wayTo: ['On the way to {b}', 'בדרך אל {b}'], unplaced: ['Not placed yet', 'טרם שובץ'], since: ['since {d}', 'מאז {d}'],
-  serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Model', 'דגם'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
-  labelPh: ['e.g. 2179 · empty uses the serial', 'למשל: 2179 · ריק = המספר הסידורי'], startsIn: ['Starts at', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
+  serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Name', 'שם'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
+  labelPh: ['e.g. ליונט, משואה, משיב', 'למשל: ליונט, משואה, משיב'], startsIn: ['Starts at', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
   dupSerial: ['A phone with this serial already exists.', 'כבר יש טלפון עם המספר הסידורי הזה.'], needSerial: ['Enter the serial number.', 'הזינו מספר סידורי.'],
   where: ['Where it is', 'איפה הוא'], history: ['History', 'היסטוריה'], noHist: ['No history yet.', 'אין עדיין היסטוריה.'],
   aSend: ['Send to…', 'שליחה ל…'], aMove: ['Move to storage', 'העברה לאחסון'], aStatus: ['Set status', 'שינוי מצב'], aFix: ['Correct location', 'תיקון מיקום'], aEdit: ['Edit details', 'עריכת פרטים'], aQR: ['Print QR label', 'הדפסת תווית QR'], aDel: ['Delete phone', 'מחיקת הטלפון'], aCx: ['Cancel transfer', 'ביטול ההעברה'],
@@ -231,12 +231,12 @@ const L = {
   labels: ['QR labels', 'תוויות QR'], printLabels: ['Print all labels', 'הדפסת כל התוויות'], labelsHint: ['Each label’s code holds the phone’s serial number, so scanning it finds the phone.', 'הקוד בכל תווית מכיל את המספר הסידורי של הטלפון, כך שסריקה מוצאת אותו.'],
   privacy: ['Regular users only ever receive the phones they hold or that are being passed to them. Everything else, including history, is blocked by the database rules.', 'משתמשים רגילים מקבלים רק את הטלפונים שאצלם או שמועברים אליהם. כל השאר, כולל ההיסטוריה, חסום על ידי כללי מסד הנתונים.'],
   importBtn: ['Import list', 'ייבוא רשימה'], importHint: ['Paste a list like your WhatsApp report: one phone per line, with its number and where it is. Places and people are matched by name; anyone else is noted as “not in the app”.', 'הדביקו רשימה כמו הדוח בוואטסאפ: טלפון בכל שורה, עם המספר שלו ואיפה הוא. מקומות ואנשים מזוהים לפי השם; כל השאר נרשמים כ"לא באפליקציה".'],
-  importModel: ['Model for new phones', 'דגם לטלפונים חדשים'], importGo: ['Save {n} phones', 'שמירת {n} טלפונים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
+  importModel: ['Name for new devices', 'שם למכשירים חדשים'], importGo: ['Save {n} phones', 'שמירת {n} טלפונים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
   tImported: ['{n} phones saved', 'נשמרו {n} טלפונים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
   fixName: ['Or type who has it (not in the app yet)', 'או הקלידו אצל מי הוא (מי שעוד לא באפליקציה)'], h_asx: ['{w} recorded it with someone not in the app', '{w} רשם/ה אותו אצל מי שלא באפליקציה'],
   tmplBtn: ['Copy Message', 'העתקת הודעה'], tmplHead: ['Message title', 'כותרת ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
   tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned phones', 'טלפונים לא משויכים'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No phones', 'אף טלפון'],
-  tmplHint: ['Copy Message on the Phones tab copies a message listing every phone by location, under a heading for each model. Paste it anywhere.', 'הכפתור "העתקת הודעה" בלשונית טלפונים מעתיק הודעה עם כל הטלפונים לפי מיקום, תחת כותרת לכל דגם. אפשר להדביק אותה בכל מקום.'],
+  tmplHint: ['Copy Message on the Phones tab copies every device’s serial number and location, under a heading for each device name. Paste it anywhere.', 'הכפתור "העתקת הודעה" בלשונית טלפונים מעתיק את המספר הסידורי והמיקום של כל מכשיר, תחת כותרת לכל שם מכשיר. אפשר להדביק אותה בכל מקום.'],
   tMsgCopied: ['Message copied. Paste it anywhere.', 'ההודעה הועתקה. אפשר להדביק אותה בכל מקום.'], copyFail: ['Couldn’t copy by itself here. Press and hold the text to copy it.', 'לא הצלחתי להעתיק אוטומטית. לחצו לחיצה ארוכה על הטקסט כדי להעתיק.'],
   undo: ['Undo', 'ביטול'], tUndone: ['Undone', 'בוטל'], h_undo: ['{w} undid a change', '{w} ביטל/ה שינוי'], tRec: ['{p} is now with {n}', '{p} אצל {n} עכשיו'], alreadyTo: ['It’s already on its way to {n}.', 'הוא כבר בדרך אל {n}.'],
   accAll: ['Accept all ({n})', 'אישור הכול ({n})'], tAccAll: ['{n} phones are now with you', '{n} טלפונים אצלך עכשיו'],
@@ -281,8 +281,9 @@ const plain = id => S.users[id]?.name || (id === S.me ? S.meDoc?.name || t('you'
 const who = id => '<bdi>' + esc(plain(id)) + '</bdi>';
 const spotName = sid => '<bdi>' + esc(S.spots[sid]?.name || t('spotGone')) + '</bdi>';
 const fromLabel = f => { f = String(f || ''); return f.startsWith('s:') ? spotName(f.slice(2)) : who(f); };
-const pn = p => '<bdi>' + esc(p?.label || p?.model || p?.serial || '—') + '</bdi>';
-const serTag = p => (p?.serial && p.serial !== (p.label || p.model) ? `<span class="ser num">${esc(p.serial)}</span>` : '');
+const pn = p => '<bdi>' + esc(p?.label || p?.serial || p?.model || '—') + '</bdi>';
+const manyNames = () => new Set(Object.values(S.phones).map(p => String(p.model || '').trim())).size > 1;
+const serTag = p => (p?.serial && p.label && p.serial !== p.label ? `<span class="ser num">${esc(p.serial)}</span>` : '') + (p?.model && manyNames() ? `<span class="ser"><bdi>${esc(p.model)}</bdi></span>` : '');
 const hue = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const avatar = (id, sz = 36) => `<span class="av" style="background:hsl(${hue(id)} 45% 42%);width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.42)}px" aria-hidden="true">${esc((plain(id).trim()[0] || '?').toUpperCase())}</span>`;
 const lateDays = () => { const n = Number(S.cfg?.overdueDays ?? 7); return Number.isFinite(n) ? n : 7; };
@@ -589,6 +590,7 @@ function paint() {
   if (app) VIEW[v].fill();
   if (S.sheet && S.sheet.live) S.sheet.render();
   linkImport();
+  fixNames();
 }
 let pt = 0;
 const schedule = () => { if (pt) return; pt = setTimeout(() => { pt = 0; paint(); }, 16); };
@@ -660,14 +662,12 @@ function openPerson(uid) {
   const roleBtns = uid === S.me ? '' : `<div class="acts">${u.role === 'admin' ? `<button type="button" class="btn" data-a="role" data-id="${esc(uid)}" data-r="user">${esc(t('makeUser'))}</button>` : `<button type="button" class="btn" data-a="role" data-id="${esc(uid)}" data-r="admin">${esc(t('makeAdmin'))}</button>`}<button type="button" class="btn danger" data-a="role" data-id="${esc(uid)}" data-r="removed">${esc(t('removeAccess'))}</button></div>`;
   openSheet(head(who(uid)) + `${S.emails[uid]?.email ? `<p class="meta" style="margin-top:-6px">${esc(S.emails[uid].email)}</p>` : ''}<div class="list" style="margin-top:12px">${ids.map(phoneRow).join('') || `<p class="empty">${esc(t('nPhones', {n: 0}))}</p>`}</div>${roleBtns}`);
 }
-function phoneForm(p, isNew) {
-  const sp = Object.keys(S.spots), pp = members();
-  const fld = (id, k, val, extra = '') => `<div class="field"><label for="${id}">${esc(t(k))}</label><input id="${id}" maxlength="60" autocomplete="off" value="${esc(val || '')}"${extra}></div>`;
-  return `<form id="${isNew ? 'addForm' : 'editForm'}" data-id="${esc(p.pid || '')}" novalidate>
-<div class="field"><label for="f_serial">${esc(t('serial'))}</label><div class="row2"><input id="f_serial" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(p.serial || '')}"><button type="button" class="btn" data-a="fscan" aria-label="${esc(t('scan'))}">${ICON.cam}</button></div></div>
-${fld('f_label', 'label', p.label, ` placeholder="${esc(t('labelPh'))}"`)}${fld('f_model', 'model', p.model)}${fld('f_alt', 'alt', p.alt, ' spellcheck="false"')}
+const namesList = () => `<datalist id="names">${[...new Set(Object.values(S.phones).map(p => String(p.model || '').trim()).filter(Boolean))].sort(byName).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+const serialField = val => `<div class="field"><label for="f_serial">${esc(t('serial'))}</label><div class="row2"><input id="f_serial" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(val || '')}"><button type="button" class="btn" data-a="fscan" aria-label="${esc(t('scan'))}">${ICON.cam}</button></div></div>`;
+const nameField = val => `<div class="field"><label for="f_name">${esc(t('model'))}</label><input id="f_name" maxlength="60" autocomplete="off" list="names" value="${esc(val || '')}" placeholder="${esc(t('labelPh'))}">${namesList()}</div>`;
+function editFormHtml(p) {
+  return `<form id="editForm" data-id="${esc(p.pid || '')}" novalidate>${serialField(p.serial)}${nameField(p.model)}
 <div class="field"><label for="f_notes">${esc(t('notes'))}</label><textarea id="f_notes" rows="2" maxlength="300">${esc(p.notes || '')}</textarea></div>
-${isNew ? `<div class="field"><label for="f_start">${esc(t('startsIn'))}</label><select id="f_start"><option value="">${esc(t('optNone'))}</option>${sp.length ? `<optgroup label="${esc(t('optSpots'))}">${sp.map(id => `<option value="s:${esc(id)}">${esc(S.spots[id].name)}</option>`).join('')}</optgroup>` : ''}${pp.length ? `<optgroup label="${esc(t('optSend'))}">${pp.map(id => `<option value="p:${esc(id)}">${esc(plain(id))}</option>`).join('')}</optgroup>` : ''}</select></div>` : ''}
 <p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('save'))}</button></form>`;
 }
 function addFormHtml(serial = '') {
@@ -676,37 +676,48 @@ function addFormHtml(serial = '') {
   const o = (v, txt) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(txt)}</option>`;
   const grp = (label, arr) => (arr.length ? `<optgroup label="${esc(label)}">${arr.join('')}</optgroup>` : '');
   return `<form id="addForm" novalidate><p class="note" id="fok" role="status" hidden style="margin-bottom:12px"></p>
-<div class="field"><label for="f_serial">${esc(t('serial'))}</label><div class="row2"><input id="f_serial" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(serial)}"><button type="button" class="btn" data-a="fscan" aria-label="${esc(t('scan'))}">${ICON.cam}</button></div></div>
-<div class="field"><label for="f_label">${esc(t('label'))}</label><input id="f_label" maxlength="60" autocomplete="off" placeholder="${esc(t('labelPh'))}"></div>
+${serialField(serial)}${nameField(ls.get('pt-name'))}
 <div class="field"><label for="f_start">${esc(t('startsIn'))}</label><select id="f_start">${o('', t('optNone'))}${grp(t('pPlaces'), sp.map(id => o('s:' + id, S.spots[id].name)))}${grp(t('pPeople'), pp.map(id => o('p:' + id, plain(id))))}${grp(t('pNotApp'), [...xs.map(n => o('x:' + n, n)), o('x?', t('optSomeone'))])}</select></div>
 <div class="field" id="f_xwrap" hidden><label for="f_xname">${esc(t('startName'))}</label><input id="f_xname" maxlength="60" autocomplete="off"></div>
 <p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${ICON.plus}${esc(t('add'))}</button></form>`;
 }
 async function submitAdd(f) {
   const v = id => (f.querySelector('#' + id)?.value || '').trim(), err = $('#ferr');
-  const serial = v('f_serial'), label = v('f_label') || serial;
+  const serial = v('f_serial'), name = v('f_name');
   let start = v('f_start');
   if (!serial) { err.textContent = t('needSerial'); return; }
   if (dupSerial(serial)) { err.textContent = t('dupSerial'); return; }
   if (start === 'x?') { const n = v('f_xname').slice(0, 60); if (!n) { err.textContent = t('needWho'); return; } start = 'x:' + n; }
-  if (await run(() => adminAdd({serial, label, model: defModel(), alt: '', notes: ''}, start))) {
-    ls.set('pt-start', start);
+  if (await run(() => adminAdd({serial, label: serial, model: name, alt: '', notes: ''}, start))) {
+    ls.set('pt-start', start); ls.set('pt-name', name);
     const ok = $('#fok');
-    if (ok) { ok.innerHTML = '✓ ' + t('tAdded', {p: '<bdi>' + esc(label) + '</bdi>'}); ok.hidden = false; }
+    if (ok) { ok.innerHTML = '✓ ' + t('tAdded', {p: '<bdi>' + esc(serial + (name ? ' · ' + name : '')) + '</bdi>'}); ok.hidden = false; }
     err.textContent = '';
-    const sf = $('#f_serial'), lf = $('#f_label');
-    if (sf) { sf.value = ''; lf.value = ''; sf.focus(); }
+    const sf = $('#f_serial');
+    if (sf) { sf.value = ''; sf.focus(); }
   }
 }
-async function submitPhone(f, isNew) {
-  const v = id => (f.querySelector('#' + id)?.value || '').trim();
-  const data = {serial: v('f_serial'), label: v('f_label'), model: v('f_model'), alt: v('f_alt'), notes: v('f_notes')};
-  const err = $('#ferr'), pid = f.dataset.id || null;
-  if (!data.serial) { err.textContent = t('needSerial'); return; }
-  if (dupSerial(data.serial, pid)) { err.textContent = t('dupSerial'); return; }
-  let id = pid;
-  const ok = isNew ? await run(async () => { id = await adminAdd(data, v('f_start')); }, esc(t('tSaved'))) : await run(() => adminEdit(pid, data), esc(t('tSaved')));
-  if (ok) setTimeout(() => (S.phones[id] ? openDetail(id) : closeSheet()), 60);
+async function submitEdit(f) {
+  const v = id => (f.querySelector('#' + id)?.value || '').trim(), err = $('#ferr'), pid = f.dataset.id;
+  const serial = v('f_serial');
+  if (!serial) { err.textContent = t('needSerial'); return; }
+  if (dupSerial(serial, pid)) { err.textContent = t('dupSerial'); return; }
+  if (await run(() => adminEdit(pid, {serial, label: serial, model: v('f_name'), notes: v('f_notes')}), esc(t('tSaved')))) setTimeout(() => (S.phones[pid] ? openDetail(pid) : closeSheet()), 60);
+}
+// one-time repair: devices added with their name in the old Name slot get it as their device name, and their serial back as the title
+let fixTried = false;
+async function fixNames() {
+  if (fixTried || S.phase !== 'app' || !S.admin || !S.cfgKnown || !S.phonesKnown || S.cfg.nameFix1) return;
+  fixTried = true;
+  const F = S.F, b = F.writeBatch(S.db);
+  for (const [pid, p] of Object.entries(S.phones)) {
+    const lab = String(p.label || '').trim();
+    if (!lab || !p.serial || lab === String(p.serial).trim() || !/\p{L}/u.test(lab)) continue;
+    b.update(P(pid), {model: lab, label: p.serial, updatedAt: TS()});
+    b.set(F.doc(F.collection(S.db, 'events')), {pid, k: 'ed', by: S.me, at: TS()});
+  }
+  b.set(F.doc(S.db, 'config', 'main'), {nameFix1: true}, {merge: true});
+  try { await b.commit(); } catch (e) { console.error(e); }
 }
 function openProfile() {
   openSheet(head(esc(t('profile'))) + `<form id="nameForm"><div class="field"><label for="myName">${esc(t('yourName'))}</label><div class="row2"><input id="myName" maxlength="60" value="${esc(S.meDoc?.name || '')}"><button class="btn pri" type="submit">${esc(t('save'))}</button></div></div></form>${S.user?.email ? `<p class="meta">${esc(S.user.email)}</p>` : ''}<div class="acts"><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`);
@@ -726,7 +737,7 @@ function reportText(title, tick) {
       const parts = [held ? plain(p.holder) : p.where === 's' && p.spot ? S.spots[p.spot]?.name || '' : p.where === 'x' ? p.holderName || '' : ''];
       if (p.pendingTo) parts.push('(' + t('rPass', {n: plain(p.pendingTo)}) + ')');
       if (st !== 'ok') parts.push('(' + t('st_' + st) + ')');
-      lines.push(`${BULLET}[${mark ? 'x' : ' '}] ${i + 1}. ${p.label || p.serial} - ${parts.filter(Boolean).join(' ')}`);
+      lines.push(`${BULLET}[${mark ? 'x' : ' '}] ${i + 1}. ${p.serial || p.label} - ${parts.filter(Boolean).join(' ')}`);
     });
   }
   lines.push('', '####');
@@ -1012,7 +1023,7 @@ D.addEventListener('click', async e => {
     case 'import': openImport(); break;
     case 'impgo': { const rows = importRows(); if (rows.length && await run(() => doImport(rows), t('tImported', {n: rows.length}))) closeSheet(); break; }
     case 'st': openStatus(id, 'admin'); break;
-    case 'ed': if (ph) openSheet(head(esc(t('aEdit'))) + phoneForm({...ph, pid: id}, false)); break;
+    case 'ed': if (ph) openSheet(head(esc(t('aEdit'))) + editFormHtml({...ph, pid: id})); break;
     case 'qr': if (ph) printLabels([id]); break;
     case 'del': if (ph) openSheet(head(esc(t('aDel'))) + `<p>${t('delQ', {p: pn(ph)})}</p><div class="acts"><button type="button" class="btn danger" data-a="delok" data-id="${esc(id)}">${esc(t('del'))}</button><button type="button" class="btn" data-a="det" data-id="${esc(id)}">${esc(t('keep'))}</button></div>`); break;
     case 'delok': if (await run(() => S.F.deleteDoc(P(id)), esc(t('tSaved')))) closeSheet(); break;
@@ -1054,7 +1065,7 @@ D.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, F = S.F;
   if (f.id === 'addForm') submitAdd(f);
-  else if (f.id === 'editForm') submitPhone(f, false);
+  else if (f.id === 'editForm') submitEdit(f);
   else if (f.id === 'xForm') { const v = $('#xIn').value.trim().slice(0, 60); if (v && S.sheet && S.sheet.go) S.sheet.go('x:' + v); }
   else if (f.id === 'msgForm') { const v = $('#msgTitle').value.trim().slice(0, 80); if (v) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {reportTitle: v}, {merge: true}), esc(t('tSaved'))); }
   else if (f.id === 'camFind') { const v = $('#camSerial').value.trim(); if (v) { closeCam(); handleCode(v); } }
