@@ -77,6 +77,8 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .tag[data-a]{cursor:pointer}.tag[data-a]:hover{border-color:var(--mute)}
 .tg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.tg h3{font-size:18px;overflow-wrap:anywhere}
 .toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 auto}
+.grph{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:10px 0 -2px}.grph .num{background:var(--soft);border-radius:999px;padding:0 8px;font-size:13px}
+.improw{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.improw b{min-width:3.6em}.improw span{flex:1}.improw .badge{align-self:center;flex:none}
 .ser{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
 .meta{margin:4px 0 0;color:var(--mute);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips:empty{display:none}
@@ -224,6 +226,10 @@ const L = {
   lateAfter: ['Flag a phone as overdue after', 'סימון טלפון כ„באיחור” אחרי'], days: ['days with one person (0 = never)', 'ימים אצל אותו אדם (0 = אף פעם)'],
   labels: ['QR labels', 'תוויות QR'], printLabels: ['Print all labels', 'הדפסת כל התוויות'], labelsHint: ['Each label’s code holds the phone’s serial number, so scanning it finds the phone.', 'הקוד בכל תווית מכיל את המספר הסידורי של הטלפון, כך שסריקה מוצאת אותו.'],
   privacy: ['Regular users only ever receive the phones they hold or that are being passed to them. Everything else, including history, is blocked by the database rules.', 'משתמשים רגילים מקבלים רק את הטלפונים שאצלם או שמועברים אליהם. כל השאר, כולל ההיסטוריה, חסום על ידי כללי מסד הנתונים.'],
+  importBtn: ['Import list', 'ייבוא רשימה'], importHint: ['Paste a list like your WhatsApp report: one phone per line, with its number and where it is. Places and people are matched by name; anyone else is noted as “not in the app”.', 'הדביקו רשימה כמו הדוח בוואטסאפ: טלפון בכל שורה, עם המספר שלו ואיפה הוא. מקומות ואנשים מזוהים לפי השם; כל השאר נרשמים כ"לא באפליקציה".'],
+  importModel: ['Model for new phones', 'דגם לטלפונים חדשים'], importGo: ['Save {n} phones', 'שמירת {n} טלפונים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
+  tImported: ['{n} phones saved', 'נשמרו {n} טלפונים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
+  fixName: ['Or type who has it (not in the app yet)', 'או הקלידו אצל מי הוא (מי שעוד לא באפליקציה)'], h_asx: ['{w} recorded it with someone not in the app', '{w} רשם/ה אותו אצל מי שלא באפליקציה'],
   tmplBtn: ['Text Message Template', 'תבנית הודעת טקסט'], tmplHead: ['Report title', 'כותרת הדוח'], defTitle: ['דוח צ', 'דוח צ'],
   tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned phones', 'טלפונים לא משויכים'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No phones', 'אף טלפון'],
   tmplHint: ['Group headings come from each phone’s Model. You can edit the text before you copy it.', 'כותרות הקבוצות נלקחות מהדגם של כל טלפון. אפשר לערוך את הטקסט לפני ההעתקה.'],
@@ -271,7 +277,16 @@ const hue = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charC
 const avatar = (id, sz = 36) => `<span class="av" style="background:hsl(${hue(id)} 45% 42%);width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.42)}px" aria-hidden="true">${esc((plain(id).trim()[0] || '?').toUpperCase())}</span>`;
 const lateDays = () => { const n = Number(S.cfg?.overdueDays ?? 7); return Number.isFinite(n) ? n : 7; };
 const isLate = since => { const n = lateDays(); return n > 0 && since > 0 && now() - since > n * DAY; };
-const look = pid => { const p = S.phones[pid] || {}, way = !!p.pendingTo; return {p, way, late: p.where === 'p' && !way && isLate(ms(p.since)), issue: (p.status || 'ok') !== 'ok'}; };
+const look = pid => { const p = S.phones[pid] || {}, way = !!p.pendingTo; return {p, way, late: (p.where === 'p' || p.where === 'x') && !way && isLate(ms(p.since)), issue: (p.status || 'ok') !== 'ok'}; };
+const nm = s => String(s || '').replace(/[״"'׳`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+// live grouping: places first (with look-alike notes such as "חמל מבצעי" right after "חמ״ל"), then people, then phones with no place
+function locOf(p) {
+  if (p.where === 's' && p.spot) { const n = S.spots[p.spot]?.name || t('spotGone'); return {rank: 0, sort: nm(n), key: 's:' + p.spot, label: n}; }
+  if (p.where === 'p' && p.holder) { const n = plain(p.holder); return {rank: 1, sort: nm(n), key: 'p:' + p.holder, label: n}; }
+  if (p.where === 'x' && p.holderName) { const k = nm(p.holderName), near = Object.values(S.spots).some(sp => k.startsWith(nm(sp.name) + ' ')); return {rank: near ? 0 : 1, sort: k, key: 'x:' + k, label: p.holderName}; }
+  return {rank: 2, sort: '', key: 'n', label: t('unplaced')};
+}
+const byLoc = (a, b) => { const A = locOf(a), B = locOf(b); return A.rank - B.rank || A.sort.localeCompare(B.sort, loc()) || A.key.localeCompare(B.key) || byName(a.label || a.serial, b.label || b.serial); };
 const attn = pid => { const x = look(pid); return x.issue || x.late || (x.way && now() - ms(x.p.pendingAt) > DAY); };
 const myPhones = () => Object.entries(S.phones).filter(([, p]) => p.where === 'p' && p.holder === S.me).map(([pid, p]) => ({...p, pid})).sort((a, b) => ms(a.since) - ms(b.since));
 const incoming = () => Object.entries(S.phones).filter(([, p]) => p.pendingTo === S.me).map(([pid, p]) => ({...p, pid})).sort((a, b) => ms(b.pendingAt) - ms(a.pendingAt));
@@ -282,6 +297,7 @@ function whereHtml(p) {
   if (p.pendingTo) { const f = p.pendingFrom || fromOf(p); return f ? t('wayFT', {a: fromLabel(f), b: who(p.pendingTo)}) : t('wayTo', {b: who(p.pendingTo)}); }
   if (p.where === 'p' && p.holder) return p.holder === S.me ? esc(t('withYou')) : t('withN', {n: who(p.holder)});
   if (p.where === 's' && p.spot) return t('inS', {s: spotName(p.spot)});
+  if (p.where === 'x' && p.holderName) return t('withN', {n: '<bdi>' + esc(p.holderName) + '</bdi>'}) + ' · ' + esc(t('notInApp'));
   return esc(t('unplaced'));
 }
 function chips(st, late, way) {
@@ -318,8 +334,9 @@ async function adminSend(pid, to) {
   if (p.where === 'p' && p.holder === to) throw {msg: t('sameHolder')};
   await commit(pid, {pendingTo: to, pendingFrom: p.where === 'p' ? p.holder : null, pendingAt: TS()}, {k: 'snd', to, from: fromOf(p)});
 }
-const adminMove = (pid, sid) => commit(pid, {where: 's', holder: null, spot: sid, since: TS(), ...NOPEND()}, {k: 'mv', spot: sid});
-const adminFix = (pid, target) => (target.startsWith('s:') ? adminMove(pid, target.slice(2)) : commit(pid, {where: 'p', holder: target.slice(2), spot: null, since: TS(), ...NOPEND()}, {k: 'as', to: target.slice(2)}));
+const adminMove = (pid, sid) => commit(pid, {where: 's', holder: null, spot: sid, holderName: null, since: TS(), ...NOPEND()}, {k: 'mv', spot: sid});
+const adminFix = (pid, target) => (target.startsWith('s:') ? adminMove(pid, target.slice(2)) : commit(pid, {where: 'p', holder: target.slice(2), spot: null, holderName: null, since: TS(), ...NOPEND()}, {k: 'as', to: target.slice(2)}));
+const adminFixName = (pid, name) => commit(pid, {where: 'x', holder: null, spot: null, holderName: name, since: TS(), ...NOPEND()}, {k: 'asx', note: name});
 const adminStatus = (pid, status, note) => commit(pid, {status, note}, {k: 'st', status, note});
 const adminCx = pid => commit(pid, NOPEND(), {k: 'cx'});
 const adminEdit = (pid, f) => commit(pid, f, {k: 'ed'});
@@ -355,7 +372,7 @@ function evLine(e) {
 function incCard(p) {
   const f = p.pendingFrom || fromOf(p);
   return `<article class="tag hot"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
-<p class="meta">${f ? t('from', {n: fromLabel(f)}) : esc(t('fromAdmin'))} · ${esc(ago(ms(p.pendingAt) || now()))}</p>${chips(p.status)}
+<p class="meta">${f ? t('from', {n: fromLabel(f)}) : p.where === 'x' && p.holderName ? t('from', {n: '<bdi>' + esc(p.holderName) + '</bdi>'}) : esc(t('fromAdmin'))} · ${esc(ago(ms(p.pendingAt) || now()))}</p>${chips(p.status)}
 <div class="acts"><button type="button" class="btn hot" data-a="acc" data-id="${esc(p.pid)}">${esc(t('accept'))}</button><button type="button" class="btn" data-a="dec" data-id="${esc(p.pid)}">${esc(t('decline'))}</button></div></article>`;
 }
 function myCard(p) {
@@ -367,7 +384,7 @@ function myCard(p) {
 <div class="acts">${acts}</div></article>`;
 }
 function phoneRow(pid) {
-  const x = look(pid), p = x.p, tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
+  const x = look(pid), p = x.p, tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
   return `<article class="tag" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
 <p class="meta">${whereHtml(p)}${tail}</p>${chips(p.status, x.late, x.way)}</article>`;
 }
@@ -378,7 +395,7 @@ function personCard(id, extra = '') {
 }
 
 // ---------- views
-const FL = {all: () => true, people: x => x.p.where === 'p' && !x.way, store: x => x.p.where === 's' && !x.way, way: x => x.way, issue: x => x.issue, late: x => x.late, none: x => x.p.where === 'n' && !x.way};
+const FL = {all: () => true, people: x => (x.p.where === 'p' || x.p.where === 'x') && !x.way, store: x => x.p.where === 's' && !x.way, way: x => x.way, issue: x => x.issue, late: x => x.late, none: x => x.p.where === 'n' && !x.way};
 const pageUrl = () => location.origin + location.pathname;
 const VIEW = {
   mine: {
@@ -390,7 +407,7 @@ const VIEW = {
     }
   },
   all: {
-    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button><button class="btn" type="button" data-a="tmpl" id="tmplBtn">${ICON.list}${esc(t('tmplBtn'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button><button class="btn" type="button" data-a="tmpl" id="tmplBtn">${ICON.list}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="import" id="importBtn">${ICON.plus}${esc(t('importBtn'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
@@ -401,14 +418,22 @@ const VIEW = {
         for (const k in FL) if (FL[k](x)) cnt[k]++;
         if (!FL[S.flt](x)) continue;
         if (qq) {
-          const hay = [p.label, p.model, p.notes, p.holder ? plain(p.holder) : '', p.spot ? S.spots[p.spot]?.name : '', p.pendingTo ? plain(p.pendingTo) : ''].join(' ').toLowerCase();
+          const hay = [p.label, p.model, p.notes, p.holderName, p.holder ? plain(p.holder) : '', p.spot ? S.spots[p.spot]?.name : '', p.pendingTo ? plain(p.pendingTo) : ''].join(' ').toLowerCase();
           if (!hay.includes(qq) && !(qn && (norm(p.serial).includes(qn) || norm(p.alt).includes(qn)))) continue;
         }
         rows.push(pid);
       }
       $('#fl').innerHTML = Object.keys(FL).filter(k => k === 'all' || cnt[k] || S.flt === k).map(k => `<button type="button" data-a="flt" data-id="${k}" aria-pressed="${S.flt === k}">${esc(t('fl_' + k))} <span class="num">${cnt[k]}</span></button>`).join('');
-      rows.sort((a, b) => byName(S.phones[a].label || S.phones[a].serial, S.phones[b].label || S.phones[b].serial));
-      $('#list').innerHTML = rows.length ? rows.map(phoneRow).join('') : `<p class="empty">${esc(t(ids.length ? 'eMatch' : 'eAll'))}</p>`;
+      rows.sort((a, b) => byLoc(S.phones[a], S.phones[b]));
+      const per = {};
+      for (const pid of rows) { const k = locOf(S.phones[pid]).key; per[k] = (per[k] || 0) + 1; }
+      let html = '', last = null;
+      for (const pid of rows) {
+        const G = locOf(S.phones[pid]);
+        if (G.key !== last) { html += `<h3 class="grph"><bdi>${esc(G.label)}</bdi><span class="num">${per[G.key]}</span></h3>`; last = G.key; }
+        html += phoneRow(pid);
+      }
+      $('#list').innerHTML = rows.length ? html : `<p class="empty">${esc(t(ids.length ? 'eMatch' : 'eAll'))}</p>`;
     }
   },
   people: {
@@ -472,7 +497,7 @@ function paintBand(app) {
     F.innerHTML = fig(my.length, 'fWith') + fig(incoming().length, 'fWait', 1) + fig(my.filter(p => !p.pendingTo && isLate(ms(p.since))).length, 'fLate', 1);
   } else if (v === 'all') {
     let pe = 0, st = 0, wy = 0, at = 0;
-    for (const pid of ids) { const x = look(pid); if (x.way) wy++; else if (x.p.where === 'p') pe++; else if (x.p.where === 's') st++; if (attn(pid)) at++; }
+    for (const pid of ids) { const x = look(pid); if (x.way) wy++; else if (x.p.where === 'p' || x.p.where === 'x') pe++; else if (x.p.where === 's') st++; if (attn(pid)) at++; }
     T.textContent = t('titleAll');
     F.innerHTML = fig(ids.length, 'fPhones') + fig(pe, 'fPeople') + fig(st, 'fStore') + fig(wy, 'fWay') + fig(at, 'fAttn', 1);
   } else if (v === 'people') {
@@ -552,7 +577,7 @@ function openDetail(pid) {
 function detailHtml(pid) {
   const x = look(pid), p = x.p, ev = Object.values(S.events).filter(e => e && L['h_' + e.k]).sort((a, b) => ms(b.at) - ms(a.at));
   const kv = [['serial', p.serial, 1], ['model', p.model], ['alt', p.alt, 1], ['notes', p.notes]].filter(r => r[1]).map(([k, v, n]) => `<dt>${esc(t(k))}</dt><dd${n ? ' class="num"' : ''}>${esc(v)}</dd>`).join('');
-  const tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
+  const tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
   const acts = [['snd', 'aSend'], ['st', 'aStatus'], ['fix', 'aFix'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
   return head(pn(p)) + `<dl class="kv">${kv}</dl><h3>${esc(t('where'))}</h3><p style="margin:0">${whereHtml(p)}${tail}</p>${p.note ? `<p class="meta">“${esc(p.note)}”</p>` : ''}${chips(p.status, x.late, x.way)}
 ${x.way ? `<div class="acts"><button type="button" class="btn" data-a="cxt" data-id="${esc(pid)}">${esc(t('aCx'))}</button></div>` : ''}
@@ -598,10 +623,10 @@ function reportText(title, tick) {
   const lines = [String(title || '').trim()];
   for (const m of Object.keys(groups).sort((a, b) => (a === '') - (b === '') || byName(a, b))) {
     if (m) lines.push(m + ':');
-    groups[m].sort((a, b) => byName(a.label || a.serial, b.label || b.serial)).forEach((p, i) => {
+    groups[m].sort(byLoc).forEach((p, i) => {
       const st = p.status || 'ok', held = p.where === 'p' && p.holder;
-      const mark = tick === 'issue' ? st !== 'ok' : tick === 'free' ? p.where !== 'p' && p.where !== 's' && !p.pendingTo : false;
-      const parts = [held ? plain(p.holder) : p.where === 's' && p.spot ? S.spots[p.spot]?.name || '' : ''];
+      const mark = tick === 'issue' ? st !== 'ok' : tick === 'free' ? !['p', 's', 'x'].includes(p.where) && !p.pendingTo : false;
+      const parts = [held ? plain(p.holder) : p.where === 's' && p.spot ? S.spots[p.spot]?.name || '' : p.where === 'x' ? p.holderName || '' : ''];
       if (p.pendingTo) parts.push('(' + t('rPass', {n: plain(p.pendingTo)}) + ')');
       if (st !== 'ok') parts.push('(' + t('st_' + st) + ')');
       lines.push(`${BULLET}[${mark ? 'x' : ' '}] ${i + 1}. ${p.label || p.serial} - ${parts.filter(Boolean).join(' ')}`);
@@ -621,6 +646,69 @@ function openTemplate() {
 function keepReportPrefs() {
   const title = ($('#rTitle')?.value || '').trim(), tick = S.sheet?.tick;
   if (title && (title !== S.cfg.reportTitle || tick !== S.cfg.reportTick)) S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {reportTitle: title, reportTick: tick}, {merge: true}).catch(() => {});
+}
+
+// ---------- import a pasted list (admins): "•  [ ] 1. 2179 - חמ״ל" per line
+function parseList(text) {
+  const out = [];
+  let model = '';
+  for (let line of String(text || '').split(/\r?\n/)) {
+    line = line.replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '').trim();
+    if (!line) continue;
+    const h = line.match(/^([^\d[\]•*#]{1,40}):$/);
+    if (h) { model = h[1].trim(); continue; }
+    const m = line.match(/^(?:[•*\-–]\s*)?(?:\[\s*[xX✓✔]?\s*\]\s*)?(?:\d{1,3}[.)]\s+)?([A-Za-z0-9][A-Za-z0-9\-/]*)\s*(?:[-–—:]\s*)?(.*)$/);
+    if (!m || !/\d/.test(m[1])) continue;
+    out.push({id: m[1], where: m[2].trim(), model});
+  }
+  const seen = new Set();
+  return out.filter(r => (seen.has(norm(r.id)) ? false : seen.add(norm(r.id))));
+}
+function resolveWhere(text) {
+  const k = nm(text);
+  if (!k) return {where: 'n'};
+  const sp = Object.keys(S.spots).find(id => nm(S.spots[id].name) === k);
+  if (sp) return {where: 's', spot: sp};
+  const pu = members().find(id => nm(plain(id)) === k);
+  if (pu) return {where: 'p', holder: pu};
+  return {where: 'x', holderName: text.trim().slice(0, 60)};
+}
+function importRows() {
+  const model = ($('#impModel')?.value || '').trim();
+  return parseList($('#impText')?.value).map(r => ({...r, model: r.model || model, to: resolveWhere(r.where), pid: Object.keys(S.phones).find(pid => norm(S.phones[pid].serial) === norm(r.id)) || null}));
+}
+function openImport() {
+  openSheet(head(esc(t('importBtn'))) + `<p class="empty">${esc(t('importHint'))}</p><textarea id="impText" rows="7" dir="auto" spellcheck="false" aria-label="${esc(t('importBtn'))}"></textarea>
+<div class="field" style="margin-top:12px"><label for="impModel">${esc(t('importModel'))}</label><input id="impModel" maxlength="60" value="ליונט"></div>
+<div id="impPrev"></div><button class="btn pri wide" type="button" data-a="impgo" id="impGo" disabled style="margin-top:12px">${esc(t('importGo', {n: 0}))}</button>`);
+}
+function paintImport() {
+  const rows = importRows(), label = to => (to.where === 's' ? `<bdi>${esc(S.spots[to.spot].name)}</bdi> · ${esc(t('isPlace'))}` : to.where === 'p' ? `${who(to.holder)} · ${esc(t('isPerson'))}` : to.where === 'x' ? `<bdi>${esc(to.holderName)}</bdi> · ${esc(t('notInApp'))}` : esc(t('unplaced')));
+  $('#impPrev').innerHTML = rows.slice(0, 300).map(r => `<div class="improw"><b class="num">${esc(r.id)}</b><span>${label(r.to)}</span><span class="badge">${esc(t(r.pid ? 'impUpd' : 'impNew'))}</span></div>`).join('');
+  const go = $('#impGo');
+  go.disabled = !rows.length;
+  go.textContent = t('importGo', {n: rows.length});
+}
+async function doImport(rows) {
+  const F = S.F, ev = F.collection(S.db, 'events');
+  let b = F.writeBatch(S.db), n = 0;
+  for (const r of rows) {
+    const to = r.to, state = {where: to.where, holder: to.holder || null, spot: to.spot || null, holderName: to.holderName || null, since: to.where === 'n' ? null : TS(), ...NOPEND(), updatedAt: TS()};
+    const k = to.where === 's' ? {k: 'mv', spot: to.spot} : to.where === 'p' ? {k: 'as', to: to.holder} : to.where === 'x' ? {k: 'asx', note: to.holderName} : null;
+    let pid = r.pid;
+    if (pid) b.update(P(pid), r.model ? {...state, model: r.model} : state);
+    else {
+      const ref = F.doc(F.collection(S.db, 'phones'));
+      pid = ref.id;
+      b.set(ref, {serial: r.id, label: r.id, model: r.model || '', alt: '', notes: '', status: 'ok', note: '', created: TS(), ...state});
+      b.set(F.doc(ev), {pid, k: 'add', by: S.me, at: TS()});
+      n++;
+    }
+    if (k) b.set(F.doc(ev), clean({...k, pid, by: S.me, at: TS()}));
+    n += 2;
+    if (n >= 450) { await b.commit(); b = F.writeBatch(S.db); n = 0; }
+  }
+  if (n) await b.commit();
 }
 
 // ---------- QR labels and scanning
@@ -789,7 +877,12 @@ D.addEventListener('click', async e => {
     case 'person': openPerson(id); break;
     case 'snd': if (ph) picker({title: t('sendTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: destGroups(ph.where === 'p' && ph.holder ? [ph.holder] : [], ph.where === 's' ? ph.spot : ''), btn: esc(t('send')), search: true, empty: 'noPeople', after: () => openDetail(id),
       onPick: tg => (tg.startsWith('s:') ? run(() => adminMove(id, tg.slice(2)), t('tBack', {p: pn(ph), s: spotName(tg.slice(2))})) : run(() => adminSend(id, tg.slice(2)), t('tSent', {n: who(tg.slice(2))})))}); break;
-    case 'fix': if (ph) picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), groups: [{label: t('tPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('spots'), items: spotItems('s:')}], btn: esc(t('save')), search: true, after: () => openDetail(id), onPick: tg => run(() => adminFix(id, tg), esc(t('tSaved')))}); break;
+    case 'fix': if (ph) {
+      picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), groups: [{label: t('tPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('spots'), items: spotItems('s:')}], btn: esc(t('save')), search: true, after: () => openDetail(id), onPick: tg => run(() => adminFix(id, tg), esc(t('tSaved')))});
+      $('#sbody').insertAdjacentHTML('beforeend', `<form id="fixText" data-id="${esc(id)}" class="field" style="margin-top:16px"><label for="fixName">${esc(t('fixName'))}</label><div class="row2"><input id="fixName" maxlength="60" autocomplete="off" value="${esc(ph.where === 'x' ? ph.holderName || '' : '')}"><button class="btn" type="submit">${esc(t('save'))}</button></div></form>`);
+    } break;
+    case 'import': openImport(); break;
+    case 'impgo': { const rows = importRows(); if (rows.length && await run(() => doImport(rows), t('tImported', {n: rows.length}))) closeSheet(); break; }
     case 'st': openStatus(id, 'admin'); break;
     case 'ed': if (ph) openSheet(head(esc(t('aEdit'))) + phoneForm({...ph, pid: id}, false)); break;
     case 'qr': if (ph) printLabels([id]); break;
@@ -826,6 +919,7 @@ D.addEventListener('input', e => {
   if (e.target.id === 'q') { S.q = e.target.value; VIEW.all.fill(); }
   else if (e.target.id === 'pq') paintOpts();
   else if (e.target.id === 'rTitle' && S.sheet) $('#rText').value = reportText(e.target.value, S.sheet.tick);
+  else if (e.target.id === 'impText' || e.target.id === 'impModel') paintImport();
 });
 D.addEventListener('submit', async e => {
   e.preventDefault();
@@ -834,6 +928,7 @@ D.addEventListener('submit', async e => {
   else if (f.id === 'camFind') { const v = $('#camSerial').value.trim(); if (v) { closeCam(); handleCode(v); } }
   else if (f.id === 'spotForm') { const v = $('#spotName').value.trim(); if (v && await run(() => F.setDoc(F.doc(F.collection(S.db, 'spots')), {name: v}), esc(t('tSaved')))) $('#spotName').value = ''; }
   else if (f.id === 'cfgForm') { const raw = $('#lateDays').value; if (raw === '') return; const n = Math.max(0, Math.min(365, Math.round(Number(raw)))); if (Number.isFinite(n)) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {overdueDays: n}, {merge: true}), esc(t('tSaved'))); }
+  else if (f.id === 'fixText') { const v = $('#fixName').value.trim().slice(0, 60), pid = f.dataset.id; if (v && await run(() => adminFixName(pid, v), esc(t('tSaved')))) openDetail(pid); }
   else if (f.id === 'renForm') { const v = $('#renIn').value.trim(); if (v && await run(() => F.updateDoc(F.doc(S.db, 'spots', f.dataset.id), {name: v}), esc(t('tSaved')))) closeSheet(); }
   else if (f.id === 'invForm') {
     const em = $('#invEmail').value.trim().toLowerCase(), role = $('#invRole').value === 'admin' ? 'admin' : 'user';
