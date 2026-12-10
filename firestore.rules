@@ -1,0 +1,131 @@
+rules_version = '2';
+
+// Phone tracker: who may read and change what.
+//
+// 1. Replace OWNER_EMAIL below with your own sign-in email (lower case).
+//    That account is always an admin and starts the tracker.
+// 2. Deploy with `firebase deploy --only firestore:rules`, or paste this file
+//    into Firestore Database > Rules in the Firebase console and press Publish.
+//
+// Roles live in users/{uid}.role: pending (asked to join), user, admin, removed.
+// Admins see and change everything. Users only ever receive the phones they hold
+// or that are being passed to them, and can only make the moves listed in memberMove().
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ownerEmail() { return 'OWNER_EMAIL'; }
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function tokenEmail() { return request.auth.token.get('email', ''); }
+    function verifiedEmail() {
+      return signedIn() && tokenEmail() is string && tokenEmail() != '' && request.auth.token.get('email_verified', false) == true;
+    }
+    function isOwner() { return verifiedEmail() && tokenEmail().lower() == ownerEmail(); }
+    function userPath(u) { return /databases/$(database)/documents/users/$(u); }
+    function roleOf(u) { return exists(userPath(u)) ? get(userPath(u)).data.role : ''; }
+    function isAdmin() { return isOwner() || (signedIn() && roleOf(uid()) == 'admin'); }
+    function isMember() { return isAdmin() || (signedIn() && roleOf(uid()) == 'user'); }
+    function isMemberUid(u) { return roleOf(u) in ['user', 'admin']; }
+    // The owner's own records can only be changed by the owner, so no admin can lock them out.
+    function isOwnerUid(u) {
+      return exists(/databases/$(database)/documents/emails/$(u))
+        && get(/databases/$(database)/documents/emails/$(u)).data.email.lower() == ownerEmail();
+    }
+    function invitePath() { return /databases/$(database)/documents/invites/$(tokenEmail().lower()); }
+    function invitedAs(r) { return verifiedEmail() && exists(invitePath()) && get(invitePath()).data.role == r; }
+
+    function newData() { return request.resource.data; }
+    function oldData() { return resource.data; }
+    function changed() { return newData().diff(oldData()).affectedKeys(); }
+    function was(k) { return oldData().get(k, null); }
+    function noPending() { return newData().pendingTo == null && newData().pendingFrom == null && newData().pendingAt == null; }
+    function stamped() { return newData().updatedAt == request.time; }
+
+    // The only changes a regular user can make to a phone.
+    function memberMove() {
+      return
+        // pass a phone I hold to another member (they still have to accept)
+        (was('holder') == uid() && was('pendingTo') == null
+          && changed().hasOnly(['pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt'])
+          && newData().pendingTo is string && newData().pendingTo != uid() && isMemberUid(newData().pendingTo)
+          && newData().pendingFrom == uid() && newData().pendingAt == request.time && stamped())
+        // take back a pass I started
+        || (was('holder') == uid() && was('pendingTo') != null
+          && changed().hasOnly(['pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt']) && noPending() && stamped())
+        // accept a phone being passed to me
+        || (was('pendingTo') == uid()
+          && changed().hasOnly(['where', 'holder', 'spot', 'since', 'pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt'])
+          && newData().where == 'p' && newData().holder == uid() && newData().spot == null
+          && newData().since == request.time && noPending() && stamped())
+        // decline a phone being passed to me
+        || (was('pendingTo') == uid()
+          && changed().hasOnly(['pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt']) && noPending() && stamped())
+        // put a phone I hold back in a storage spot
+        || (was('holder') == uid()
+          && changed().hasOnly(['where', 'holder', 'spot', 'since', 'pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt'])
+          && newData().where == 's' && newData().holder == null && newData().spot is string
+          && exists(/databases/$(database)/documents/spots/$(newData().spot))
+          && newData().since == request.time && noPending() && stamped())
+        // report a problem with a phone I hold, or say it works again
+        || (was('holder') == uid()
+          && changed().hasOnly(['status', 'note', 'updatedAt'])
+          && newData().status in ['ok', 'broken', 'lost']
+          && newData().note is string && newData().note.size() <= 300 && stamped());
+    }
+
+    match /users/{u} {
+      allow read: if isMember() || (signedIn() && u == uid());
+      allow create: if signedIn() && u == uid()
+        && newData().keys().hasOnly(['name', 'role', 'createdAt'])
+        && newData().name is string && newData().name.size() > 0 && newData().name.size() <= 60
+        && newData().createdAt == request.time
+        && (newData().role == 'pending'
+          || (newData().role == 'admin' && (isOwner() || invitedAs('admin')))
+          || (newData().role == 'user' && invitedAs('user')));
+      allow update: if (isAdmin() && (u == uid() || !isOwnerUid(u)))
+        || (signedIn() && u == uid() && changed().hasOnly(['name'])
+          && newData().name is string && newData().name.size() > 0 && newData().name.size() <= 60);
+      allow delete: if isAdmin() && !isOwnerUid(u);
+    }
+
+    // Sign-in emails, so admins can recognise who asked to join. Only admins read them.
+    match /emails/{u} {
+      allow read: if isAdmin();
+      allow delete: if isAdmin() && resource.data.email.lower() != ownerEmail();
+      allow create, update: if verifiedEmail() && u == uid()
+        && newData().keys().hasOnly(['email']) && newData().email == tokenEmail();
+    }
+
+    // Email invitations: the invited person is let in with this role on first sign-in.
+    match /invites/{email} {
+      allow read: if isAdmin() || (verifiedEmail() && tokenEmail().lower() == email);
+      allow write: if isAdmin();
+    }
+
+    match /spots/{s} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    match /config/{c} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    match /phones/{p} {
+      allow read: if isAdmin() || (isMember() && (resource.data.get('holder', null) == uid() || resource.data.get('pendingTo', null) == uid()));
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isMember() && memberMove());
+    }
+
+    // History. Everyone records their own moves; only admins read it.
+    match /events/{e} {
+      allow read, delete: if isAdmin();
+      allow create: if isMember() && newData().by == uid() && newData().at == request.time
+        && newData().keys().hasOnly(['pid', 'k', 'by', 'to', 'from', 'spot', 'status', 'note', 'at'])
+        && newData().pid is string && newData().k is string;
+    }
+  }
+}
