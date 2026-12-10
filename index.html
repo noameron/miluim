@@ -168,7 +168,7 @@ const L = {
   signFail: ['Sign-in didn’t work. Try again.', 'ההתחברות לא הצליחה. נסו שוב.'], badEmail: ['Enter a valid email.', 'הזינו אימייל תקין.'],
   pendTitle: ['Waiting for approval', 'ממתין לאישור'], pendMsg: ['Thanks, {n}. An admin needs to let you in. This page opens by itself once they do.', 'תודה, {n}. מנהל צריך לאשר את הכניסה שלך. הדף ייפתח מעצמו ברגע שזה יקרה.'],
   goneTitle: ['No access', 'אין גישה'], goneMsg: ['Your access to the tracker was removed. Ask an admin if this is a mistake.', 'הגישה שלך למעקב הוסרה. פנו למנהל אם זו טעות.'],
-  errTitle: ['Something went wrong', 'משהו השתבש'], errMsg: ['The tracker couldn’t load your account. Reload to try again.', 'לא הצלחתי לטעון את החשבון שלך. טענו מחדש ונסו שוב.'],
+  errTitle: ['Something went wrong', 'משהו השתבש'], tryAgain: ['Try again', 'נסו שוב'], errMsg: ['The tracker couldn’t load your account. Reload to try again.', 'לא הצלחתי לטעון את החשבון שלך. טענו מחדש ונסו שוב.'],
   signOut: ['Sign out', 'התנתקות'], yourName: ['Your name', 'השם שלך'], profile: ['Your profile', 'הפרופיל שלך'], lang: ['Language', 'שפה'],
   tMine: ['Mine', 'שלי'], tAll: ['Phones', 'טלפונים'], tPeople: ['People', 'אנשים'], tSetup: ['Setup', 'הגדרות'],
   titleUser: ['Your phones', 'הטלפונים שלך'], titleAll: ['Every phone, right now', 'כל הטלפונים, ברגע זה'], titlePeople: ['People', 'אנשים'], titleSetup: ['Setup', 'הגדרות'],
@@ -190,7 +190,7 @@ const L = {
   whatsWrong: ['What’s going on with {p}?', 'מה קורה עם {p}?'], notePh: ['What happened? (optional)', 'מה קרה? (לא חובה)'], save: ['Save', 'שמירה'],
   tAccepted: ['{p} is now with you', '{p} אצלך עכשיו'], tGot: ['{n} accepted {p}', '{p} התקבל אצל {n}'], tNo: ['{n} declined {p}. It’s still with you.', '{p} נדחה על ידי {n}. הוא עדיין אצלך.'], tSent: ['Sent to {n}. Waiting for them to accept.', 'נשלח אל {n}. ממתין לאישור שלהם.'],
   tBack: ['{p} is now at {s}', '{p} נמצא עכשיו ב-{s}'], tSaved: ['Saved', 'נשמר'], tFail: ['Couldn’t save. Check the connection and try again.', 'השמירה נכשלה. בדקו את החיבור ונסו שוב.'],
-  tDenied: ['That change isn’t allowed any more. The list has been refreshed.', 'השינוי הזה כבר לא אפשרי. הרשימה עודכנה.'], tDeclined: ['Declined', 'נדחה'], tCopied: ['Copied', 'הועתק'],
+  tDenied: ['That change wasn’t allowed. If it keeps happening, the tracker’s security rules may not be published yet.', 'השינוי לא הותר. אם זה חוזר, ייתכן שכללי האבטחה של המעקב עדיין לא פורסמו.'], tDeclined: ['Declined', 'נדחה'], tCopied: ['Copied', 'הועתק'],
   camHint: ['Point the camera at the QR code or barcode on the phone.', 'כוונו את המצלמה לקוד ה-QR או לברקוד שעל הטלפון.'], noCam: ['The camera isn’t available here. Use a photo or type the serial.', 'המצלמה לא זמינה כאן. צלמו תמונה או הקלידו את המספר הסידורי.'],
   usePhoto: ['Use a photo', 'שימוש בתמונה'], close: ['Close', 'סגירה'], scanning: ['Reading the code…', 'קורא את הקוד…'],
   noCode: ['Couldn’t read a code. Try again closer and in good light, or type the serial.', 'לא הצלחתי לקרוא קוד. נסו שוב מקרוב ובתאורה טובה, או הקלידו את המספר הסידורי.'],
@@ -255,7 +255,8 @@ function ago(ts) {
 }
 const when = ts => new Intl.DateTimeFormat(loc(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}).format(new Date(ts));
 
-const S = {A: null, F: null, auth: null, db: null, user: null, me: null, role: '', admin: false, phase: 'boot', meDoc: null, linkSent: '',
+const errText = e => String((e && e.code) || 'error') + ': ' + String((e && e.message) || '').slice(0, 240);
+const S = {errMsg: '', A: null, F: null, auth: null, db: null, user: null, me: null, role: '', admin: false, phase: 'boot', meDoc: null, linkSent: '',
   tab: 'mine', q: '', flt: 'all', sheet: null, busy: false, need: new Set(), ready: new Set(), errs: {}, unsubs: [], unsubMe: null,
   cfg: {}, spots: {}, users: {}, emails: {}, invites: {}, phones: {}, ph1: {}, ph2: {}, events: {}, evPid: null, evUnsub: null};
 
@@ -453,7 +454,7 @@ const GATE = {
   name: () => `<form id="nameGate" class="gate"><p>${esc(t('nameHint'))}</p><input id="gateName" maxlength="60" autocomplete="name" value="${esc(S.meDoc?.name || '')}" aria-label="${esc(t('yourName'))}"><p class="err" id="gateErr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('nameGo'))}</button></form>`,
   pending: () => `<div class="gate"><p>${esc(t('pendMsg', {n: S.meDoc?.name || ''}))}</p><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`,
   removed: () => `<div class="gate"><p>${esc(t('goneMsg'))}</p><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`,
-  error: () => `<div class="gate"><p>${esc(t('errMsg'))}</p><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`
+  error: () => `<div class="gate"><p>${esc(t('errMsg'))}</p>${S.errMsg ? `<p class="note" dir="ltr" style="font-size:13px;overflow-wrap:anywhere">${esc(S.errMsg)}</p>` : ''}<button class="btn pri" type="button" data-a="reload">${esc(t('tryAgain'))}</button><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`
 };
 const GATE_TITLE = {name: 'nameTitle', boot: 'brand', setup: 'setupTitle', loadfail: 'brand', signin: 'signTitle', confirm: 'confirmTitle', pending: 'pendTitle', removed: 'goneTitle', error: 'errTitle'};
 
@@ -504,7 +505,7 @@ function paint() {
   notes.innerHTML = slow ? `<p class="note">${esc(t('slow'))}</p>` : '';
   notes.hidden = !slow;
   const main = $('#main');
-  const v = app ? (S.admin ? S.tab : 'mine') : 'gate-' + S.phase + (S.linkSent ? '-sent' : '');
+  const v = app ? (S.admin ? S.tab : 'mine') : 'gate-' + S.phase + (S.linkSent ? '-sent' : '') + (S.phase === 'error' ? S.errMsg : '');
   if (main.dataset.v !== v + lang) { main.innerHTML = app ? VIEW[v].skel() : (GATE[S.phase] || GATE.boot)(); main.dataset.v = v + lang; }
   if (app) VIEW[v].fill();
   if (S.sheet && S.sheet.live) S.sheet.render();
@@ -761,6 +762,7 @@ D.addEventListener('click', async e => {
     case 'google': signInGoogle(); break;
     case 'signout': closeSheet(); await S.A.signOut(S.auth); break;
     case 'profile': openProfile(); break;
+    case 'reload': location.reload(); break;
     case 'copy': { const u = pageUrl(); try { await navigator.clipboard.writeText(u); toast(esc(t('tCopied'))); } catch (err) { const i = $('#shareUrl'); if (i) { i.focus(); i.select(); } } break; }
     case 'scan': openCam('find'); break;
     case 'fscan': openCam('field'); break;
@@ -929,12 +931,13 @@ async function ensureUser() {
   ensuring = true;
   const F = S.F, u = S.user, ref = F.doc(S.db, 'users', u.uid);
   const name = String(u.displayName || (u.email || '').split('@')[0] || t('someone')).slice(0, 60);
-  const tryRole = async r => { try { await F.setDoc(ref, {name, role: r, createdAt: F.serverTimestamp(), nameSet: false}); return true; } catch (e) { return false; } };
+  let lastErr = null;
+  const tryRole = async r => { try { await F.setDoc(ref, {name, role: r, createdAt: F.serverTimestamp(), nameSet: false}); return true; } catch (e) { lastErr = e; return false; } };
   let invited = '';
   if (u.email) { try { const inv = await F.getDoc(F.doc(S.db, 'invites', u.email.toLowerCase())); if (inv.exists()) invited = inv.data().role === 'admin' ? 'admin' : 'user'; } catch (e) {} }
   const ok = (await tryRole('admin')) || (invited === 'user' && (await tryRole('user'))) || (await tryRole('pending'));
   if (u.email) { try { await F.setDoc(F.doc(S.db, 'emails', u.uid), {email: u.email}); } catch (e) {} }
-  if (!ok) { S.phase = 'error'; paint(); }
+  if (!ok) { console.error(lastErr); S.errMsg = errText(lastErr); S.phase = 'error'; paint(); }
   ensuring = false;
 }
 function startUser(u) {
@@ -952,7 +955,7 @@ function startUser(u) {
     }
     S.phase = d.role === 'removed' ? 'removed' : d.nameSet !== true ? 'name' : d.role === 'user' || d.role === 'admin' ? 'app' : 'pending';
     schedule();
-  }, err => { console.error(err); S.phase = 'error'; paint(); });
+  }, err => { console.error(err); S.errMsg = errText(err); S.phase = 'error'; paint(); });
 }
 function stopUser() {
   if (S.unsubMe) S.unsubMe();
