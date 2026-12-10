@@ -289,8 +289,9 @@ const who = id => '<bdi>' + esc(plain(id)) + '</bdi>';
 const spotName = sid => '<bdi>' + esc(S.spots[sid]?.name || t('spotGone')) + '</bdi>';
 const fromLabel = f => { f = String(f || ''); return f.startsWith('s:') ? spotName(f.slice(2)) : who(f); };
 const pn = p => '<bdi>' + esc(p?.label || p?.serial || p?.model || '—') + '</bdi>';
-const manyNames = () => new Set(Object.values(S.phones).map(p => String(p.model || '').trim())).size > 1;
-const serTag = p => (p?.serial && p.label && p.serial !== p.label ? `<span class="ser num">${esc(p.serial)}</span>` : '') + (p?.model && manyNames() ? `<span class="ser"><bdi>${esc(p.model)}</bdi></span>` : '');
+const catOf = p => String(p?.model || '').trim() || 'ליונט';
+const manyNames = () => new Set(Object.values(S.phones).map(catOf)).size > 1;
+const serTag = p => (p?.serial && p.label && p.serial !== p.label ? `<span class="ser num">${esc(p.serial)}</span>` : '') + (p && manyNames() ? `<span class="ser"><bdi>${esc(catOf(p))}</bdi></span>` : '');
 const hue = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const avatar = (id, sz = 36) => `<span class="av" style="background:hsl(${hue(id)} 45% 42%);width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.42)}px" aria-hidden="true">${esc((plain(id).trim()[0] || '?').toUpperCase())}</span>`;
 const lateDays = () => { const n = Number(S.cfg?.overdueDays ?? 7); return Number.isFinite(n) ? n : 7; };
@@ -474,7 +475,7 @@ const VIEW = {
       for (const pid of ids) {
         const p = S.phones[pid];
         if (qq) {
-          const hay = [p.label, p.model, p.notes, p.holderName, p.holder ? plain(p.holder) : '', p.spot ? S.spots[p.spot]?.name : '', p.pendingTo ? plain(p.pendingTo) : ''].join(' ').toLowerCase();
+          const hay = [p.label, catOf(p), p.notes, p.holderName, p.holder ? plain(p.holder) : '', p.spot ? S.spots[p.spot]?.name : '', p.pendingTo ? plain(p.pendingTo) : ''].join(' ').toLowerCase();
           if (!hay.includes(qq) && !(qn && (norm(p.serial).includes(qn) || norm(p.alt).includes(qn)))) continue;
         }
         rows.push(pid);
@@ -595,6 +596,7 @@ function paint() {
   if (S.sheet && S.sheet.live) S.sheet.render();
   linkImport();
   fixNames();
+  fixCats();
 }
 let pt = 0;
 const schedule = () => { if (pt) return; pt = setTimeout(() => { pt = 0; paint(); }, 16); };
@@ -724,6 +726,20 @@ async function submitEdit(f) {
   if (dupSerial(serial, pid)) { err.textContent = t('dupSerial'); return; }
   if (await run(async () => { if (!list.includes(cat)) await saveCats([...list, cat]); await adminEdit(pid, {serial, label: serial, model: cat, notes: v('f_notes')}); }, esc(t('tSaved')))) setTimeout(() => (S.phones[pid] ? openDetail(pid) : closeSheet()), 60);
 }
+let catFixTried = false;
+async function fixCats() {
+  if (catFixTried || S.phase !== 'app' || !S.admin || !S.cfgKnown || !S.phonesKnown || (!S.cfg.nameFix1 && Object.keys(S.phones).length)) return;
+  const todo = Object.keys(S.phones).filter(pid => !String(S.phones[pid].model || '').trim());
+  if (!todo.length) return;
+  catFixTried = true;
+  try {
+    for (let i = 0; i < todo.length; i += 450) {
+      const b = S.F.writeBatch(S.db);
+      for (const pid of todo.slice(i, i + 450)) b.update(P(pid), {model: DEF_CAT, updatedAt: TS()});
+      await b.commit();
+    }
+  } catch (e) { console.error(e); }
+}
 // one-time repair: devices added with their name in the old Name slot get it as their device name, and their serial back as the title
 let fixTried = false;
 async function fixNames() {
@@ -749,7 +765,7 @@ const DEF_HEAD = "פלוגה ד\nדוח צ':";
 const msgHead = () => (typeof S.cfg.msgHead === 'string' ? S.cfg.msgHead : DEF_HEAD);
 function reportText(head, tick) {
   const groups = {}, order = catList(), rank = m => (m === '' ? 1e9 : order.includes(m) ? order.indexOf(m) : 1e6);
-  for (const p of Object.values(S.phones)) { const m = String(p.model || '').trim(); (groups[m] = groups[m] || []).push(p); }
+  for (const p of Object.values(S.phones)) { const m = catOf(p); (groups[m] = groups[m] || []).push(p); }
   const top = String(head || '').replace(/\s+$/, ''), lines = top ? top.split('\n') : [];
   for (const m of Object.keys(groups).sort((a, b) => rank(a) - rank(b) || byName(a, b))) {
     if (m) lines.push(m + ':');
@@ -859,7 +875,7 @@ async function doImport(rows) {
     else {
       const ref = F.doc(F.collection(S.db, 'phones'));
       pid = ref.id;
-      b.set(ref, {serial: r.id, label: r.id, model: r.model || '', alt: '', notes: '', status: 'ok', note: '', created: TS(), ...state});
+      b.set(ref, {serial: r.id, label: r.id, model: r.model || DEF_CAT, alt: '', notes: '', status: 'ok', note: '', created: TS(), ...state});
       b.set(F.doc(ev), {pid, k: 'add', by: S.me, at: TS()});
       n++;
     }
