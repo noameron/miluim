@@ -78,15 +78,17 @@ service cloud.firestore {
     match /users/{u} {
       allow read: if isMember() || (signedIn() && u == uid());
       allow create: if signedIn() && u == uid()
-        && newData().keys().hasOnly(['name', 'role', 'createdAt'])
+        && newData().keys().hasOnly(['name', 'role', 'createdAt', 'nameSet'])
         && newData().name is string && newData().name.size() > 0 && newData().name.size() <= 60
+        && newData().get('nameSet', false) == false
         && newData().createdAt == request.time
         && (newData().role == 'pending'
           || (newData().role == 'admin' && (isOwner() || invitedAs('admin')))
           || (newData().role == 'user' && invitedAs('user')));
       allow update: if (isAdmin() && (u == uid() || !isOwnerUid(u)))
-        || (signedIn() && u == uid() && changed().hasOnly(['name'])
-          && newData().name is string && newData().name.size() > 0 && newData().name.size() <= 60);
+        || (signedIn() && u == uid() && changed().hasOnly(['name', 'nameSet'])
+          && newData().name is string && newData().name.size() > 0 && newData().name.size() <= 60
+          && newData().get('nameSet', false) is bool);
       allow delete: if isAdmin() && !isOwnerUid(u);
     }
 

@@ -7,6 +7,8 @@ A shared tracker for a group of serial-numbered phones: who holds which phone, h
 - **Who can see what:** `firestore.rules`. The live copy is published in the Firebase console under **Firestore Database → Rules**, with the owner's email filled in where this copy says `OWNER_EMAIL`.
   - Admins see and manage every phone, the storage spots and the people.
   - Regular users only receive the phones they hold or that are being passed to them.
+- **Passing phones:** a phone goes to a person (who taps Accept) or straight to a place such as חמ״ל or פילבוקס. Admins add places under Setup.
+- **Report for chats:** admins tap **Text Message Template** on the Phones tab for a numbered checklist of every phone and where it is, ready to paste into WhatsApp.
 - **Changing the app:** edit the files and push. GitHub Pages republishes the site within a minute or two.
 
 | File | What it is |

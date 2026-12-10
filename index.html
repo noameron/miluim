@@ -38,6 +38,7 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .brand{display:flex;align-items:center;gap:8px;font-size:18px;margin-inline-end:auto}
 .pill{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid currentColor;background:transparent;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:180px}
 .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:420px){.pill .nm{display:none}.pill{padding:0 8px}.brand{font-size:17px}}
 </style>
 <header class="top"><span class="brand"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11.5V5a2 2 0 0 1 2-2h6.5L21 12.5 12.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.9" fill="currentColor"/></svg><span id="brand">Phone tracker</span></span><button class="pill" id="meBtn" type="button" data-a="profile" hidden></button><button class="pill" id="lang" type="button">עברית</button></header>
 
@@ -57,8 +58,9 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .tabrow button{flex:none;min-height:48px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--on-sky);font-weight:600;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
 .tabrow button[aria-selected=true]{border-bottom-color:currentColor}
 .n{background:var(--acc);color:#10223a;border-radius:999px;padding:0 8px;font-size:13px}
+@media(max-width:480px){.tabs{padding:0 10px}.tabrow button{padding:0 8px;font-size:15px}.band{padding-bottom:14px}.band .wrap{gap:10px}.band h1{font-size:28px}.figs{gap:6px 16px}.figs b{font-size:24px}.figs span{font-size:13px}}
 </style>
-<section class="band"><div class="wrap"><h1 id="title">Phone tracker</h1><ul class="figs num" id="figs"></ul><div class="bandrow"><button class="btn onsky" id="scanBtn" type="button" data-a="scan" hidden></button><button class="btn ghost" id="addBtn" type="button" data-a="add" hidden></button></div></div></section>
+<section class="band"><div class="wrap"><h1 id="title">Phone tracker</h1><ul class="figs num" id="figs"></ul><div class="bandrow"><button class="btn onsky" id="scanBtn" type="button" data-a="scan" hidden></button></div></div></section>
 <nav class="tabs" hidden><div class="wrap tabrow" id="tabs" role="tablist"></div></nav>
 
 <style>
@@ -73,7 +75,8 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .tag.plain{padding-inline-start:16px}.tag.plain::before{display:none}
 .tag.hot{border:2px solid var(--acc)}.tag.hot::before{border-color:var(--acc)}
 .tag[data-a]{cursor:pointer}.tag[data-a]:hover{border-color:var(--mute)}
-.tg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.tg h3{font-size:18px}
+.tg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.tg h3{font-size:18px;overflow-wrap:anywhere}
+.toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 auto}
 .ser{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
 .meta{margin:4px 0 0;color:var(--mute);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips:empty{display:none}
@@ -87,7 +90,7 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .row2{display:flex;gap:8px}.row2>input{flex:1}.row2>select{flex:none;width:auto}
 .person{display:flex;align-items:center;gap:12px}.person>div{flex:1}
 .av{width:36px;height:36px;border-radius:50%;flex:none;display:inline-grid;place-items:center;color:#fff;font-weight:600;font-size:15px}
-.badge{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute)}
+.badge{flex:none;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute)}
 .gate{display:grid;gap:14px;max-width:460px}
 .gate .or{color:var(--mute);text-align:center;margin:0}
 .link{display:flex;gap:8px}.link input{flex:1;font-size:15px}
@@ -110,7 +113,7 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:16px 0 0}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 6px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
 .panel h3{font-size:17px;margin:18px 0 6px}
-.hist{list-style:none;padding:0;margin:0}.hist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.hist time{color:var(--mute);white-space:nowrap;font-size:14px}
+.hist{list-style:none;padding:0;margin:0}.hist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.hist time{color:var(--mute);white-space:nowrap;font-size:14px;flex:none}
 .field{display:grid;gap:6px;margin-bottom:12px}.field label{font-weight:600;font-size:15px}
 .err{color:var(--bad);margin:4px 0 10px;font-weight:600}.err:empty{display:none}
 .wide{width:100%}
@@ -124,6 +127,7 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 #toast{position:fixed;inset-inline:16px;bottom:18px;margin-inline:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:14px;z-index:50;box-shadow:0 10px 30px rgb(0 0 0/.25)}
 body.lock{overflow:hidden}
 body.busy .btn{opacity:.6;pointer-events:none}
+#rText{min-height:300px;font-size:15px;line-height:1.5;margin-top:12px}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6mm;color:#000}.lab{break-inside:avoid;text-align:center;font:11px/1.3 Inter,Heebo,sans-serif;border:1px dashed #999;padding:3mm}.lab svg{width:100%;height:auto;display:block}.lab b{display:block}}
 </style>
@@ -148,6 +152,7 @@ const ls = {get: k => { try { return localStorage.getItem(k) || ''; } catch (e) 
 const ICON = {
   cam: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   plus: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  list: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   g: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 5.1c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3C6.5 7.1 9 5.1 12 5.1z"/></svg>'
 };
 
@@ -168,24 +173,24 @@ const L = {
   tMine: ['Mine', 'שלי'], tAll: ['Phones', 'טלפונים'], tPeople: ['People', 'אנשים'], tSetup: ['Setup', 'הגדרות'],
   titleUser: ['Your phones', 'הטלפונים שלך'], titleAll: ['Every phone, right now', 'כל הטלפונים, ברגע זה'], titlePeople: ['People', 'אנשים'], titleSetup: ['Setup', 'הגדרות'],
   fWith: ['with you', 'אצלך'], fWait: ['waiting for you', 'מחכים לאישורך'], fLate: ['overdue', 'באיחור'],
-  fPhones: ['phones', 'טלפונים'], fPeople: ['with people', 'אצל אנשים'], fStore: ['in storage', 'באחסון'], fWay: ['on the way', 'בדרך'], fAttn: ['need attention', 'דורשים טיפול'],
+  fPhones: ['phones', 'טלפונים'], fPeople: ['with people', 'אצל אנשים'], fStore: ['at places', 'במקומות'], fWay: ['on the way', 'בדרך'], fAttn: ['need attention', 'דורשים טיפול'],
   fPpl: ['people', 'אנשים'], fAdm: ['admins', 'מנהלים'], fReq: ['asking to join', 'מבקשים להצטרף'], fSpots: ['storage spots', 'מקומות אחסון'], fDays: ['days until overdue', 'ימים עד איחור'],
   scan: ['Scan a phone', 'סריקת טלפון'], add: ['Add phone', 'הוספת טלפון'],
   sWait: ['Waiting for you', 'מחכים לאישורך'], sWith: ['With you', 'אצלך עכשיו'],
   eWait: ['Nothing is waiting for you.', 'אין טלפונים שמחכים לאישורך.'], eWith: ['No phones with you right now.', 'אין אצלך טלפונים כרגע.'],
   from: ['From {n}', 'מאת {n}'], fromAdmin: ['From an admin', 'ממנהל'], accept: ['Accept', 'אישור קבלה'], decline: ['Decline', 'דחייה'],
   heldFor: ['With you for {d}', 'אצלך כבר {d}'], sending: ['Sending to {n} · waiting for them to accept', 'בהעברה אל {n} · ממתין לאישור'], cancel: ['Cancel', 'ביטול'],
-  pass: ['Pass to…', 'העברה ל…'], putBack: ['Put back', 'החזרה לאחסון'], report: ['Report a problem', 'דיווח על בעיה'],
+  pass: ['Pass to…', 'העברה ל…'], report: ['Report a problem', 'דיווח על בעיה'],
   st_ok: ['OK', 'תקין'], st_broken: ['Broken', 'תקול'], st_repair: ['In repair', 'בתיקון'], st_lost: ['Lost', 'אבד'], fine: ['It works fine again', 'הוא תקין שוב'],
   late: ['Overdue', 'באיחור'], way: ['On the way', 'בדרך'],
-  passTo: ['Pass {p} to', 'העברת {p} אל'], passHint: ['They’ll see it under “Waiting for you” and tap Accept.', 'הטלפון יופיע אצלם תחת „מחכים לאישורך”, והם יאשרו את הקבלה.'],
+  passTo: ['Pass {p} to', 'העברת {p} אל'], passHint: ['A person gets it under “Waiting for you” and taps Accept. A place takes it right away.', 'אדם יקבל אותו תחת „מחכים לאישורך” ויאשר. מקום מקבל אותו מיד.'],
   findPerson: ['Search by name', 'חיפוש לפי שם'], noPeople: ['No one else has joined yet.', 'עדיין אף אחד אחר לא הצטרף.'], noMatchP: ['No matches.', 'אין תוצאות.'],
   send: ['Send', 'שליחה'], putIn: ['Put {p} back in', 'החזרת {p} אל'],
-  noSpots: ['No storage spots yet. An admin can add them in Setup.', 'עדיין אין מקומות אחסון. מנהל יכול להוסיף אותם בהגדרות.'], noSpotsAdmin: ['No storage spots yet.', 'עדיין אין מקומות אחסון.'],
+  noSpots: ['No places yet. An admin can add them in Setup.', 'עדיין אין מקומות. מנהל יכול להוסיף אותם בהגדרות.'], noSpotsAdmin: ['No places yet.', 'עדיין אין מקומות.'],
   whatsWrong: ['What’s going on with {p}?', 'מה קורה עם {p}?'], notePh: ['What happened? (optional)', 'מה קרה? (לא חובה)'], save: ['Save', 'שמירה'],
   tAccepted: ['{p} is now with you', '{p} אצלך עכשיו'], tGot: ['{n} accepted {p}', '{p} התקבל אצל {n}'], tNo: ['{n} declined {p}. It’s still with you.', '{p} נדחה על ידי {n}. הוא עדיין אצלך.'], tSent: ['Sent to {n}. Waiting for them to accept.', 'נשלח אל {n}. ממתין לאישור שלהם.'],
-  tBack: ['{p} is back in {s}', '{p} הוחזר אל {s}'], tSaved: ['Saved', 'נשמר'], tFail: ['Couldn’t save. Check the connection and try again.', 'השמירה נכשלה. בדקו את החיבור ונסו שוב.'],
-  tDenied: ['That change isn’t allowed any more. The list has been refreshed.', 'השינוי הזה כבר לא אפשרי. הרשימה עודכנה.'], tDeclined: ['Declined', 'נדחה'], tCopied: ['Link copied', 'הקישור הועתק'],
+  tBack: ['{p} is now at {s}', '{p} נמצא עכשיו ב-{s}'], tSaved: ['Saved', 'נשמר'], tFail: ['Couldn’t save. Check the connection and try again.', 'השמירה נכשלה. בדקו את החיבור ונסו שוב.'],
+  tDenied: ['That change isn’t allowed any more. The list has been refreshed.', 'השינוי הזה כבר לא אפשרי. הרשימה עודכנה.'], tDeclined: ['Declined', 'נדחה'], tCopied: ['Copied', 'הועתק'],
   camHint: ['Point the camera at the QR code or barcode on the phone.', 'כוונו את המצלמה לקוד ה-QR או לברקוד שעל הטלפון.'], noCam: ['The camera isn’t available here. Use a photo or type the serial.', 'המצלמה לא זמינה כאן. צלמו תמונה או הקלידו את המספר הסידורי.'],
   usePhoto: ['Use a photo', 'שימוש בתמונה'], close: ['Close', 'סגירה'], scanning: ['Reading the code…', 'קורא את הקוד…'],
   noCode: ['Couldn’t read a code. Try again closer and in good light, or type the serial.', 'לא הצלחתי לקרוא קוד. נסו שוב מקרוב ובתאורה טובה, או הקלידו את המספר הסידורי.'],
@@ -193,17 +198,17 @@ const L = {
   typeSerial: ['Or type the serial', 'או הקלידו מספר סידורי'], find: ['Find', 'חיפוש'],
   unknownCode: ['No phone has the code {c}.', 'אין טלפון עם הקוד {c}.'], addThis: ['Add it as a new phone', 'הוספה כטלפון חדש'],
   search: ['Search serial, name, model or person', 'חיפוש לפי מספר סידורי, שם, דגם או אדם'],
-  fl_all: ['All', 'הכול'], fl_people: ['With people', 'אצל אנשים'], fl_store: ['In storage', 'באחסון'], fl_way: ['On the way', 'בדרך'], fl_issue: ['Problems', 'בעיות'], fl_late: ['Overdue', 'באיחור'], fl_none: ['Not placed', 'לא שובצו'],
+  fl_all: ['All', 'הכול'], fl_people: ['With people', 'אצל אנשים'], fl_store: ['At places', 'במקומות'], fl_way: ['On the way', 'בדרך'], fl_issue: ['Problems', 'בעיות'], fl_late: ['Overdue', 'באיחור'], fl_none: ['Not placed', 'לא שובצו'],
   eAll: ['No phones yet. Add your first one with “Add phone”.', 'עדיין אין טלפונים. הוסיפו את הראשון בכפתור „הוספת טלפון”.'], eMatch: ['No phones match.', 'אין טלפונים שתואמים לחיפוש.'],
-  withN: ['With {n}', 'אצל {n}'], withYou: ['With you', 'אצלך'], inS: ['Storage · {s}', 'אחסון · {s}'], wayFT: ['On the way · {a} → {b}', 'בדרך · מ-{a} אל {b}'], wayTo: ['On the way to {b}', 'בדרך אל {b}'], unplaced: ['Not placed yet', 'טרם שובץ'], since: ['since {d}', 'מאז {d}'],
+  withN: ['With {n}', 'אצל {n}'], withYou: ['With you', 'אצלך'], inS: ['At {s}', 'ב-{s}'], wayFT: ['On the way · {a} → {b}', 'בדרך · מ-{a} אל {b}'], wayTo: ['On the way to {b}', 'בדרך אל {b}'], unplaced: ['Not placed yet', 'טרם שובץ'], since: ['since {d}', 'מאז {d}'],
   serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Model', 'דגם'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
-  labelPh: ['e.g. Pixel 7 #3', 'למשל: Pixel 7 #3'], startsIn: ['Starts in', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Storage spot', 'מקום אחסון'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
+  labelPh: ['e.g. Pixel 7 #3', 'למשל: Pixel 7 #3'], startsIn: ['Starts in', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
   dupSerial: ['A phone with this serial already exists.', 'כבר יש טלפון עם המספר הסידורי הזה.'], needSerial: ['Enter the serial number.', 'הזינו מספר סידורי.'],
   where: ['Where it is', 'איפה הוא'], history: ['History', 'היסטוריה'], noHist: ['No history yet.', 'אין עדיין היסטוריה.'],
-  aSend: ['Send to a person', 'שליחה לאדם'], aMove: ['Move to storage', 'העברה לאחסון'], aStatus: ['Set status', 'שינוי מצב'], aFix: ['Correct location', 'תיקון מיקום'], aEdit: ['Edit details', 'עריכת פרטים'], aQR: ['Print QR label', 'הדפסת תווית QR'], aDel: ['Delete phone', 'מחיקת הטלפון'], aCx: ['Cancel transfer', 'ביטול ההעברה'],
+  aSend: ['Send to…', 'שליחה ל…'], aMove: ['Move to storage', 'העברה לאחסון'], aStatus: ['Set status', 'שינוי מצב'], aFix: ['Correct location', 'תיקון מיקום'], aEdit: ['Edit details', 'עריכת פרטים'], aQR: ['Print QR label', 'הדפסת תווית QR'], aDel: ['Delete phone', 'מחיקת הטלפון'], aCx: ['Cancel transfer', 'ביטול ההעברה'],
   statusOf: ['Status of {p}', 'המצב של {p}'], moveTo: ['Move {p} to', 'העברת {p} אל'], sendTo: ['Send {p} to', 'שליחת {p} אל'],
   fixHint: ['Record where {p} really is now. Nobody is asked to accept.', 'רישום המיקום האמיתי של {p} עכשיו, בלי לבקש אישור מאף אחד.'],
-  delQ: ['Delete {p}? It disappears from everyone’s lists.', 'למחוק את {p}? הטלפון יוסר מהרשימות של כולם.'], delSpotQ: ['Delete the spot {s}?', 'למחוק את המקום {s}?'], keep: ['Keep', 'השארה'], del: ['Delete', 'מחיקה'],
+  delQ: ['Delete {p}? It disappears from everyone’s lists.', 'למחוק את {p}? הטלפון יוסר מהרשימות של כולם.'], delSpotQ: ['Delete the place {s}?', 'למחוק את המקום {s}?'], keep: ['Keep', 'השארה'], del: ['Delete', 'מחיקה'],
   qrFail: ['Couldn’t load the QR maker. Check the connection.', 'לא הצלחתי לטעון את יוצר קודי ה-QR. בדקו את החיבור.'],
   already: ['It’s already on its way to someone. Cancel that transfer first.', 'הטלפון כבר בדרך למישהו. בטלו קודם את ההעברה הזו.'], sameHolder: ['It’s already with them.', 'הטלפון כבר אצלם.'],
   owner: ['Owner', 'בעלים'], admin: ['Admin', 'מנהל'], user: ['User', 'משתמש'], nPhones: ['{n} phones', '{n} טלפונים'], nPhone1: ['1 phone', 'טלפון אחד'],
@@ -214,15 +219,21 @@ const L = {
   members: ['People', 'אנשים'], removedT: ['Removed', 'הוסרו'], restore: ['Let back in', 'החזרת גישה'],
   makeAdmin: ['Make admin', 'הפיכה למנהל'], makeUser: ['Make regular user', 'הפיכה למשתמש רגיל'], removeAccess: ['Remove access', 'הסרת גישה'],
   stillHolds: ['They still hold phones. Move those first.', 'עדיין יש אצלם טלפונים. העבירו אותם קודם.'],
-  spots: ['Storage spots', 'מקומות אחסון'], spotPh: ['e.g. Lab shelf A', 'למשל: מדף מעבדה A'], addSpot: ['Add', 'הוספה'], rename: ['Rename', 'שינוי שם'], nHere: ['{n} here', '{n} כאן'],
-  spotBusy: ['This spot still has phones. Move them out before deleting it.', 'יש טלפונים במקום הזה. העבירו אותם לפני המחיקה.'],
+  spots: ['Places', 'מקומות'], spotPh: ['e.g. חמ״ל', 'למשל: חמ״ל'], addSpot: ['Add', 'הוספה'], rename: ['Rename', 'שינוי שם'], nHere: ['{n} here', '{n} כאן'],
+  spotBusy: ['This place still has phones. Move them before deleting it.', 'יש טלפונים במקום הזה. העבירו אותם לפני המחיקה.'],
   lateAfter: ['Flag a phone as overdue after', 'סימון טלפון כ„באיחור” אחרי'], days: ['days with one person (0 = never)', 'ימים אצל אותו אדם (0 = אף פעם)'],
   labels: ['QR labels', 'תוויות QR'], printLabels: ['Print all labels', 'הדפסת כל התוויות'], labelsHint: ['Each label’s code holds the phone’s serial number, so scanning it finds the phone.', 'הקוד בכל תווית מכיל את המספר הסידורי של הטלפון, כך שסריקה מוצאת אותו.'],
   privacy: ['Regular users only ever receive the phones they hold or that are being passed to them. Everything else, including history, is blocked by the database rules.', 'משתמשים רגילים מקבלים רק את הטלפונים שאצלם או שמועברים אליהם. כל השאר, כולל ההיסטוריה, חסום על ידי כללי מסד הנתונים.'],
-  someone: ['Someone', 'מישהו'], you: ['You', 'את/ה'], spotGone: ['a removed spot', 'מקום שהוסר'],
+  tmplBtn: ['Text Message Template', 'תבנית הודעת טקסט'], tmplHead: ['Report title', 'כותרת הדוח'], defTitle: ['דוח צ', 'דוח צ'],
+  tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned phones', 'טלפונים לא משויכים'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No phones', 'אף טלפון'],
+  tmplHint: ['Group headings come from each phone’s Model. You can edit the text before you copy it.', 'כותרות הקבוצות נלקחות מהדגם של כל טלפון. אפשר לערוך את הטקסט לפני ההעתקה.'],
+  copyText: ['Copy text', 'העתקת הטקסט'], share: ['Share', 'שיתוף'], rPass: ['passing to {n}', 'בהעברה ל-{n}'],
+  nameTitle: ['What’s your name?', 'איך קוראים לך?'], nameHint: ['People see this name when they pass you a phone.', 'זה השם שאחרים יראו כשהם מעבירים לך טלפון.'], nameGo: ['Continue', 'המשך'], nameShort: ['Enter at least 2 characters.', 'הזינו לפחות 2 תווים.'],
+  pPeople: ['People', 'אנשים'], pPlaces: ['Places', 'מקומות'],
+  someone: ['Someone', 'מישהו'], you: ['You', 'את/ה'], spotGone: ['a removed place', 'מקום שהוסר'],
   h_acc: ['{w} accepted it from {f}', '{w} קיבל/ה אותו מ-{f}'], h_acc0: ['{w} accepted it', '{w} קיבל/ה אותו'], h_off: ['{w} sent it to {t}', '{w} שלח/ה אותו אל {t}'],
   h_dec: ['{w} declined it from {f}', '{w} דחה/תה אותו (מ-{f})'], h_dec0: ['{w} declined it', '{w} דחה/תה אותו'], h_can: ['{w} cancelled sending it', '{w} ביטל/ה את השליחה'],
-  h_ret: ['{w} put it in {s}', '{w} החזיר/ה אותו אל {s}'], h_st: ['{w} marked it {x}', '{w} סימן/ה אותו: {x}'], h_add: ['{w} added it', '{w} הוסיף/ה אותו'], h_mv: ['{w} moved it to {s}', '{w} העביר/ה אותו אל {s}'],
+  h_ret: ['{w} passed it to {s}', '{w} העביר/ה אותו ל-{s}'], h_st: ['{w} marked it {x}', '{w} סימן/ה אותו: {x}'], h_add: ['{w} added it', '{w} הוסיף/ה אותו'], h_mv: ['{w} moved it to {s}', '{w} העביר/ה אותו אל {s}'],
   h_as: ['{w} recorded it with {t}', '{w} רשם/ה אותו אצל {t}'], h_snd: ['{w} sent it to {t}', '{w} שלח/ה אותו אל {t}'], h_ed: ['{w} edited the details', '{w} ערך/ה את הפרטים'], h_cx: ['{w} cancelled the transfer', '{w} ביטל/ה את ההעברה']
 };
 let lang = ls.get('pt-lang');
@@ -254,6 +265,7 @@ const who = id => '<bdi>' + esc(plain(id)) + '</bdi>';
 const spotName = sid => '<bdi>' + esc(S.spots[sid]?.name || t('spotGone')) + '</bdi>';
 const fromLabel = f => { f = String(f || ''); return f.startsWith('s:') ? spotName(f.slice(2)) : who(f); };
 const pn = p => '<bdi>' + esc(p?.label || p?.model || p?.serial || '—') + '</bdi>';
+const serTag = p => (p?.serial && p.serial !== (p.label || p.model) ? `<span class="ser num">${esc(p.serial)}</span>` : '');
 const hue = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const avatar = (id, sz = 36) => `<span class="av" style="background:hsl(${hue(id)} 45% 42%);width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.42)}px" aria-hidden="true">${esc((plain(id).trim()[0] || '?').toUpperCase())}</span>`;
 const lateDays = () => { const n = Number(S.cfg?.overdueDays ?? 7); return Number.isFinite(n) ? n : 7; };
@@ -341,21 +353,21 @@ function evLine(e) {
 // ---------- cards
 function incCard(p) {
   const f = p.pendingFrom || fromOf(p);
-  return `<article class="tag hot"><div class="tg"><h3>${pn(p)}</h3><span class="ser num">${esc(p.serial)}</span></div>
+  return `<article class="tag hot"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
 <p class="meta">${f ? t('from', {n: fromLabel(f)}) : esc(t('fromAdmin'))} · ${esc(ago(ms(p.pendingAt) || now()))}</p>${chips(p.status)}
 <div class="acts"><button type="button" class="btn hot" data-a="acc" data-id="${esc(p.pid)}">${esc(t('accept'))}</button><button type="button" class="btn" data-a="dec" data-id="${esc(p.pid)}">${esc(t('decline'))}</button></div></article>`;
 }
 function myCard(p) {
   const late = !p.pendingTo && isLate(ms(p.since));
   const acts = p.pendingTo ? `<button type="button" class="btn" data-a="cxo" data-id="${esc(p.pid)}">${esc(t('cancel'))}</button>`
-    : `<button type="button" class="btn pri" data-a="pass" data-id="${esc(p.pid)}">${esc(t('pass'))}</button><button type="button" class="btn" data-a="back" data-id="${esc(p.pid)}">${esc(t('putBack'))}</button><button type="button" class="btn" data-a="rep" data-id="${esc(p.pid)}">${esc(t('report'))}</button>`;
-  return `<article class="tag"><div class="tg"><h3>${pn(p)}</h3><span class="ser num">${esc(p.serial)}</span></div>
+    : `<button type="button" class="btn pri" data-a="pass" data-id="${esc(p.pid)}">${esc(t('pass'))}</button><button type="button" class="btn" data-a="rep" data-id="${esc(p.pid)}">${esc(t('report'))}</button>`;
+  return `<article class="tag"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
 <p class="meta">${p.pendingTo ? t('sending', {n: who(p.pendingTo)}) : esc(t('heldFor', {d: dur(now() - (ms(p.since) || now()))}))}</p>${chips(p.status, late, !!p.pendingTo)}
 <div class="acts">${acts}</div></article>`;
 }
 function phoneRow(pid) {
   const x = look(pid), p = x.p, tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
-  return `<article class="tag" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0"><div class="tg"><h3>${pn(p)}</h3><span class="ser num">${esc(p.serial)}</span></div>
+  return `<article class="tag" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
 <p class="meta">${whereHtml(p)}${tail}</p>${chips(p.status, x.late, x.way)}</article>`;
 }
 function personCard(id, extra = '') {
@@ -377,7 +389,7 @@ const VIEW = {
     }
   },
   all: {
-    skel: () => `<div class="tools"><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button><button class="btn" type="button" data-a="tmpl" id="tmplBtn">${ICON.list}${esc(t('tmplBtn'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
@@ -438,19 +450,18 @@ const GATE = {
   signin: () => S.linkSent ? `<div class="gate"><p class="note">${esc(t('linkSent', {e: S.linkSent}))}</p></div>`
     : `<div class="gate"><button class="btn pri wide" type="button" data-a="google">${ICON.g}${esc(t('google'))}</button>${(window.PT_FIREBASE || {}).emailLink === false ? '' : `<p class="or">${esc(t('or'))}</p><form id="linkForm" class="gate"><input id="linkEmail" type="email" autocomplete="email" placeholder="${esc(t('emailPh'))}" aria-label="${esc(t('emailPh'))}"><p class="err" id="linkErr" role="alert"></p><button class="btn wide" type="submit">${esc(t('sendLink'))}</button></form>`}</div>`,
   confirm: () => `<form id="confirmForm" class="gate"><p>${esc(t('confirmMsg'))}</p><input id="confirmEmail" type="email" autocomplete="email" placeholder="${esc(t('emailPh'))}" aria-label="${esc(t('emailPh'))}"><p class="err" id="confirmErr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('finish'))}</button></form>`,
+  name: () => `<form id="nameGate" class="gate"><p>${esc(t('nameHint'))}</p><input id="gateName" maxlength="60" autocomplete="name" value="${esc(S.meDoc?.name || '')}" aria-label="${esc(t('yourName'))}"><p class="err" id="gateErr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('nameGo'))}</button></form>`,
   pending: () => `<div class="gate"><p>${esc(t('pendMsg', {n: S.meDoc?.name || ''}))}</p><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`,
   removed: () => `<div class="gate"><p>${esc(t('goneMsg'))}</p><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`,
   error: () => `<div class="gate"><p>${esc(t('errMsg'))}</p><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`
 };
-const GATE_TITLE = {boot: 'brand', setup: 'setupTitle', loadfail: 'brand', signin: 'signTitle', confirm: 'confirmTitle', pending: 'pendTitle', removed: 'goneTitle', error: 'errTitle'};
+const GATE_TITLE = {name: 'nameTitle', boot: 'brand', setup: 'setupTitle', loadfail: 'brand', signin: 'signTitle', confirm: 'confirmTitle', pending: 'pendTitle', removed: 'goneTitle', error: 'errTitle'};
 
 // ---------- painting
 function paintBand(app) {
-  const T = $('#title'), F = $('#figs'), sb = $('#scanBtn'), ab = $('#addBtn');
+  const T = $('#title'), F = $('#figs'), sb = $('#scanBtn');
   sb.innerHTML = ICON.cam + esc(t('scan'));
-  ab.innerHTML = ICON.plus + esc(t('add'));
   sb.hidden = !app;
-  ab.hidden = !(app && S.admin && S.tab === 'all');
   if (!app) { T.textContent = t(GATE_TITLE[S.phase] || 'brand'); F.innerHTML = ''; return; }
   const fig = (n, k, hot) => `<li class="${hot && n ? 'hot' : ''}"><b>${n}</b><span>${esc(t(k))}</span></li>`;
   const v = S.admin ? S.tab : 'mine', ids = Object.keys(S.phones);
@@ -487,7 +498,7 @@ function paint() {
   $('#lang').textContent = t('langBtn');
   const app = S.phase === 'app', me = $('#meBtn');
   me.hidden = !S.user;
-  if (S.user) me.innerHTML = avatar(S.me, 26) + `<span>${esc(S.meDoc?.name || S.user.email || '')}</span>`;
+  if (S.user) me.innerHTML = avatar(S.me, 26) + `<span class="nm">${esc(S.meDoc?.name || S.user.email || '')}</span>`;
   paintBand(app); paintTabs(app);
   const notes = $('#notes'), slow = app && Object.keys(S.errs).length;
   notes.innerHTML = slow ? `<p class="note">${esc(t('slow'))}</p>` : '';
@@ -506,6 +517,7 @@ const head = title => `<header class="sh"><h2>${title}</h2><button class="x" typ
 function openSheet(html, state) { if (!state || !state.events) stopEvents(); S.sheet = state || {live: false}; $('#sbody').innerHTML = html; $('#sheet').hidden = false; D.body.classList.add('lock'); }
 function closeSheet() { stopEvents(); $('#sheet').hidden = true; S.sheet = null; D.body.classList.remove('lock'); }
 const personItems = ex => members(ex).sort((a, b) => byName(plain(a), plain(b))).map(id => ({id, text: plain(id), html: avatar(id) + `<span>${who(id)}</span>`}));
+const destGroups = (exPeople, exSpot) => [{label: t('pPeople'), items: personItems(exPeople).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pPlaces'), items: spotItems('s:').filter(i => i.id !== 's:' + exSpot)}];
 const spotItems = (pre = '') => Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name)).map(id => ({id: pre + id, text: S.spots[id].name || '', html: `<span>${spotName(id)}</span>`}));
 function picker(o) {
   openSheet(head(o.title) + (o.hint ? `<p class="empty">${o.hint}</p>` : '') + (o.search ? `<input id="pq" type="search" placeholder="${esc(t('findPerson'))}" autocomplete="off" aria-label="${esc(t('findPerson'))}">` : '') + `<div class="opts" id="opts"></div><button class="btn pri wide" type="button" data-a="pick" id="pgo" disabled>${o.btn}</button>`, {live: false, sel: null, ...o});
@@ -540,7 +552,7 @@ function detailHtml(pid) {
   const x = look(pid), p = x.p, ev = Object.values(S.events).filter(e => e && L['h_' + e.k]).sort((a, b) => ms(b.at) - ms(a.at));
   const kv = [['serial', p.serial, 1], ['model', p.model], ['alt', p.alt, 1], ['notes', p.notes]].filter(r => r[1]).map(([k, v, n]) => `<dt>${esc(t(k))}</dt><dd${n ? ' class="num"' : ''}>${esc(v)}</dd>`).join('');
   const tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
-  const acts = [['snd', 'aSend'], ['mv', 'aMove'], ['st', 'aStatus'], ['fix', 'aFix'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
+  const acts = [['snd', 'aSend'], ['st', 'aStatus'], ['fix', 'aFix'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
   return head(pn(p)) + `<dl class="kv">${kv}</dl><h3>${esc(t('where'))}</h3><p style="margin:0">${whereHtml(p)}${tail}</p>${p.note ? `<p class="meta">“${esc(p.note)}”</p>` : ''}${chips(p.status, x.late, x.way)}
 ${x.way ? `<div class="acts"><button type="button" class="btn" data-a="cxt" data-id="${esc(pid)}">${esc(t('aCx'))}</button></div>` : ''}
 <div class="grid2">${acts.map(([a, k]) => `<button type="button" class="btn${a === 'del' ? ' danger' : ''}" data-a="${a}" data-id="${esc(pid)}">${esc(t(k))}</button>`).join('')}</div>
@@ -575,6 +587,39 @@ async function submitPhone(f, isNew) {
 }
 function openProfile() {
   openSheet(head(esc(t('profile'))) + `<form id="nameForm"><div class="field"><label for="myName">${esc(t('yourName'))}</label><div class="row2"><input id="myName" maxlength="60" value="${esc(S.meDoc?.name || '')}"><button class="btn pri" type="submit">${esc(t('save'))}</button></div></div></form>${S.user?.email ? `<p class="meta">${esc(S.user.email)}</p>` : ''}<div class="acts"><button class="btn" type="button" data-a="signout">${esc(t('signOut'))}</button></div>`);
+}
+
+// ---------- text message template (admins): one line per phone, grouped by model
+const BULLET = '\u2022\u2060  \u2060';
+function reportText(title, tick) {
+  const groups = {};
+  for (const p of Object.values(S.phones)) { const m = String(p.model || '').trim(); (groups[m] = groups[m] || []).push(p); }
+  const lines = [String(title || '').trim()];
+  for (const m of Object.keys(groups).sort((a, b) => (a === '') - (b === '') || byName(a, b))) {
+    if (m) lines.push(m + ':');
+    groups[m].sort((a, b) => byName(a.label || a.serial, b.label || b.serial)).forEach((p, i) => {
+      const st = p.status || 'ok', held = p.where === 'p' && p.holder;
+      const mark = tick === 'issue' ? st !== 'ok' : tick === 'free' ? p.where !== 'p' && p.where !== 's' && !p.pendingTo : false;
+      const parts = [held ? plain(p.holder) : p.where === 's' && p.spot ? S.spots[p.spot]?.name || '' : ''];
+      if (p.pendingTo) parts.push('(' + t('rPass', {n: plain(p.pendingTo)}) + ')');
+      if (st !== 'ok') parts.push('(' + t('st_' + st) + ')');
+      lines.push(`${BULLET}[${mark ? 'x' : ' '}] ${i + 1}. ${p.label || p.serial} - ${parts.filter(Boolean).join(' ')}`);
+    });
+  }
+  lines.push('', '####');
+  return lines.join('\n');
+}
+function openTemplate() {
+  const title = S.cfg.reportTitle || t('defTitle'), tick = ['free', 'issue', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free';
+  openSheet(head(esc(t('tmplBtn'))) + `<div class="field"><label for="rTitle">${esc(t('tmplHead'))}</label><input id="rTitle" maxlength="80" value="${esc(title)}"></div>
+<p class="grp">${esc(t('tmplTick'))}</p><div class="fl" id="rTick">${['free', 'issue', 'none'].map(k => `<button type="button" data-a="rtick" data-id="${k}" aria-pressed="${tick === k}">${esc(t('tick_' + k))}</button>`).join('')}</div>
+<textarea id="rText" rows="14" dir="auto" spellcheck="false" aria-label="${esc(t('tmplBtn'))}"></textarea><p class="empty">${esc(t('tmplHint'))}</p>
+<div class="acts"><button type="button" class="btn pri" data-a="rcopy">${esc(t('copyText'))}</button>${navigator.share ? `<button type="button" class="btn" data-a="rshare">${esc(t('share'))}</button>` : ''}</div>`, {live: false, tick});
+  $('#rText').value = reportText(title, tick);
+}
+function keepReportPrefs() {
+  const title = ($('#rTitle')?.value || '').trim(), tick = S.sheet?.tick;
+  if (title && (title !== S.cfg.reportTitle || tick !== S.cfg.reportTick)) S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {reportTitle: title, reportTick: tick}, {merge: true}).catch(() => {});
 }
 
 // ---------- QR labels and scanning
@@ -725,8 +770,8 @@ D.addEventListener('click', async e => {
     case 'addcode': openSheet(head(esc(t('add'))) + phoneForm({serial: id}, true)); break;
     case 'acc': if (ph && await run(() => accept({...ph, pid: id}), t('tAccepted', {p: pn(ph)}))) closeSheet(); break;
     case 'dec': if (ph && await run(() => decline({...ph, pid: id}), esc(t('tDeclined')))) closeSheet(); break;
-    case 'pass': if (ph) picker({title: t('passTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: [{items: personItems([S.me])}], btn: esc(t('send')), search: true, empty: 'noPeople', onPick: to => run(() => offerTo(id, to), t('tSent', {n: who(to)}))}); break;
-    case 'back': if (ph) picker({title: t('putIn', {p: pn(ph)}), groups: [{items: spotItems()}], btn: esc(t('putBack')), empty: 'noSpots', onPick: sid => run(() => putBack(id, sid), t('tBack', {p: pn(ph), s: spotName(sid)}))}); break;
+    case 'pass': if (ph) picker({title: t('passTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: destGroups([S.me], ''), btn: esc(t('send')), search: true, empty: 'noPeople',
+      onPick: tg => (tg.startsWith('s:') ? run(() => putBack(id, tg.slice(2)), t('tBack', {p: pn(ph), s: spotName(tg.slice(2))})) : run(() => offerTo(id, tg.slice(2)), t('tSent', {n: who(tg.slice(2))})))}); break;
     case 'rep': openStatus(id, 'mine'); break;
     case 'cxo': if (await run(() => cancelOffer(id))) closeSheet(); break;
     case 'opt': if (s) { s.sel = id; paintOpts(); } break;
@@ -740,8 +785,8 @@ D.addEventListener('click', async e => {
     }
     case 'det': openDetail(id); break;
     case 'person': openPerson(id); break;
-    case 'snd': if (ph) picker({title: t('sendTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: [{items: personItems(ph.where === 'p' && ph.holder ? [ph.holder] : [])}], btn: esc(t('send')), search: true, empty: 'noPeople', after: () => openDetail(id), onPick: to => run(() => adminSend(id, to), t('tSent', {n: who(to)}))}); break;
-    case 'mv': if (ph) picker({title: t('moveTo', {p: pn(ph)}), groups: [{items: spotItems()}], btn: esc(t('aMove')), empty: 'noSpotsAdmin', after: () => openDetail(id), onPick: sid => run(() => adminMove(id, sid), esc(t('tSaved')))}); break;
+    case 'snd': if (ph) picker({title: t('sendTo', {p: pn(ph)}), hint: esc(t('passHint')), groups: destGroups(ph.where === 'p' && ph.holder ? [ph.holder] : [], ph.where === 's' ? ph.spot : ''), btn: esc(t('send')), search: true, empty: 'noPeople', after: () => openDetail(id),
+      onPick: tg => (tg.startsWith('s:') ? run(() => adminMove(id, tg.slice(2)), t('tBack', {p: pn(ph), s: spotName(tg.slice(2))})) : run(() => adminSend(id, tg.slice(2)), t('tSent', {n: who(tg.slice(2))})))}); break;
     case 'fix': if (ph) picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), groups: [{label: t('tPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('spots'), items: spotItems('s:')}], btn: esc(t('save')), search: true, after: () => openDetail(id), onPick: tg => run(() => adminFix(id, tg), esc(t('tSaved')))}); break;
     case 'st': openStatus(id, 'admin'); break;
     case 'ed': if (ph) openSheet(head(esc(t('aEdit'))) + phoneForm({...ph, pid: id}, false)); break;
@@ -756,6 +801,10 @@ D.addEventListener('click', async e => {
       break;
     }
     case 'uninv': run(() => S.F.deleteDoc(S.F.doc(S.db, 'invites', id)), esc(t('tSaved'))); break;
+    case 'tmpl': openTemplate(); break;
+    case 'rtick': if (s) { s.tick = id; D.querySelectorAll('#rTick button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.id === id))); $('#rText').value = reportText($('#rTitle').value, id); } break;
+    case 'rcopy': { const txt = $('#rText').value; keepReportPrefs(); try { await navigator.clipboard.writeText(txt); toast(esc(t('tCopied'))); } catch (err) { const a2 = $('#rText'); a2.focus(); a2.select(); } break; }
+    case 'rshare': { keepReportPrefs(); try { await navigator.share({text: $('#rText').value}); } catch (err) {} break; }
     case 'labels': printLabels(Object.keys(S.phones).sort((x, y) => byName(S.phones[x].label || S.phones[x].serial, S.phones[y].label || S.phones[y].serial))); break;
     case 'sren': openSheet(head(esc(t('rename'))) + `<form id="renForm" data-id="${esc(id)}" class="row2"><input id="renIn" maxlength="60" value="${esc(S.spots[id]?.name || '')}" aria-label="${esc(t('rename'))}"><button class="btn pri" type="submit">${esc(t('save'))}</button></form>`); break;
     case 'sdel': {
@@ -774,6 +823,7 @@ D.addEventListener('keydown', e => {
 D.addEventListener('input', e => {
   if (e.target.id === 'q') { S.q = e.target.value; VIEW.all.fill(); }
   else if (e.target.id === 'pq') paintOpts();
+  else if (e.target.id === 'rTitle' && S.sheet) $('#rText').value = reportText(e.target.value, S.sheet.tick);
 });
 D.addEventListener('submit', async e => {
   e.preventDefault();
@@ -781,12 +831,17 @@ D.addEventListener('submit', async e => {
   if (f.id === 'addForm' || f.id === 'editForm') submitPhone(f, f.id === 'addForm');
   else if (f.id === 'camFind') { const v = $('#camSerial').value.trim(); if (v) { closeCam(); handleCode(v); } }
   else if (f.id === 'spotForm') { const v = $('#spotName').value.trim(); if (v && await run(() => F.setDoc(F.doc(F.collection(S.db, 'spots')), {name: v}), esc(t('tSaved')))) $('#spotName').value = ''; }
-  else if (f.id === 'cfgForm') { const raw = $('#lateDays').value; if (raw === '') return; const n = Math.max(0, Math.min(365, Math.round(Number(raw)))); if (Number.isFinite(n)) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {overdueDays: n}), esc(t('tSaved'))); }
+  else if (f.id === 'cfgForm') { const raw = $('#lateDays').value; if (raw === '') return; const n = Math.max(0, Math.min(365, Math.round(Number(raw)))); if (Number.isFinite(n)) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {overdueDays: n}, {merge: true}), esc(t('tSaved'))); }
   else if (f.id === 'renForm') { const v = $('#renIn').value.trim(); if (v && await run(() => F.updateDoc(F.doc(S.db, 'spots', f.dataset.id), {name: v}), esc(t('tSaved')))) closeSheet(); }
   else if (f.id === 'invForm') {
     const em = $('#invEmail').value.trim().toLowerCase(), role = $('#invRole').value === 'admin' ? 'admin' : 'user';
     if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(em)) { toast(esc(t('badEmail'))); return; }
     if (await run(() => F.setDoc(F.doc(S.db, 'invites', em), {role, by: S.me, at: TS()}), esc(t('tSaved')))) $('#invEmail').value = '';
+  }
+  else if (f.id === 'nameGate') {
+    const v = $('#gateName').value.trim().slice(0, 60);
+    if (v.length < 2) { $('#gateErr').textContent = t('nameShort'); return; }
+    if (!(await run(() => F.updateDoc(F.doc(S.db, 'users', S.me), {name: v, nameSet: true})))) $('#gateErr').textContent = t('tFail');
   }
   else if (f.id === 'nameForm') { const v = $('#myName').value.trim().slice(0, 60); if (v && await run(() => F.updateDoc(F.doc(S.db, 'users', S.me), {name: v}), esc(t('tSaved')))) closeSheet(); }
   else if (f.id === 'linkForm') {
@@ -832,14 +887,14 @@ const toMap = snap => { const o = {}; snap.forEach(d => { o[d.id] = d.data({serv
 function teardownData() {
   for (const u of S.unsubs) { try { u(); } catch (e) {} }
   stopEvents();
-  S.unsubs = []; S.errs = {};
+  S.unsubs = []; S.errs = {}; S.cfgKnown = S.spotsKnown = S.cfgSeeded = S.spotsEmpty = false;
   S.cfg = {}; S.spots = {}; S.users = {}; S.emails = {}; S.invites = {}; S.phones = {}; S.ph1 = {}; S.ph2 = {};
 }
 function subscribeData() {
   const F = S.F, db = S.db;
   const on = (key, q, fn) => S.unsubs.push(F.onSnapshot(q, snap => { fn(snap); delete S.errs[key]; schedule(); }, err => { console.error(key, err); S.errs[key] = err.code || 'error'; schedule(); }));
-  on('cfg', F.doc(db, 'config', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; });
-  on('spots', F.collection(db, 'spots'), s => { S.spots = toMap(s); });
+  on('cfg', F.doc(db, 'config', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; S.cfgKnown = !s.metadata?.fromCache; S.cfgSeeded = !!S.cfg.placesSeeded; seedPlaces(); });
+  on('spots', F.collection(db, 'spots'), s => { S.spots = toMap(s); S.spotsKnown = !s.metadata?.fromCache; S.spotsEmpty = s.empty; seedPlaces(); });
   if (S.admin) {
     on('users', F.collection(db, 'users'), s => { S.users = toMap(s); });
     on('emails', F.collection(db, 'emails'), s => { S.emails = toMap(s); });
@@ -859,13 +914,22 @@ function passResults(old, cur) {
     else if (!c.pendingTo) { if (mineCancel.has(pid)) mineCancel.delete(pid); else toast(t('tNo', {n: who(o.pendingTo), p: pn(o)})); }
   }
 }
+let seeding = false;
+async function seedPlaces() {
+  if (!S.admin || seeding || !S.cfgKnown || !S.spotsKnown || S.cfgSeeded || !S.spotsEmpty) return;
+  seeding = true;
+  const F = S.F, b = F.writeBatch(S.db);
+  for (const name of ['חמ״ל', 'פילבוקס']) b.set(F.doc(F.collection(S.db, 'spots')), {name});
+  b.set(F.doc(S.db, 'config', 'main'), {placesSeeded: true}, {merge: true});
+  try { await b.commit(); } catch (e) { console.error(e); seeding = false; }
+}
 let ensuring = false;
 async function ensureUser() {
   if (ensuring) return;
   ensuring = true;
   const F = S.F, u = S.user, ref = F.doc(S.db, 'users', u.uid);
   const name = String(u.displayName || (u.email || '').split('@')[0] || t('someone')).slice(0, 60);
-  const tryRole = async r => { try { await F.setDoc(ref, {name, role: r, createdAt: F.serverTimestamp()}); return true; } catch (e) { return false; } };
+  const tryRole = async r => { try { await F.setDoc(ref, {name, role: r, createdAt: F.serverTimestamp(), nameSet: false}); return true; } catch (e) { return false; } };
   let invited = '';
   if (u.email) { try { const inv = await F.getDoc(F.doc(S.db, 'invites', u.email.toLowerCase())); if (inv.exists()) invited = inv.data().role === 'admin' ? 'admin' : 'user'; } catch (e) {} }
   const ok = (await tryRole('admin')) || (invited === 'user' && (await tryRole('user'))) || (await tryRole('pending'));
@@ -886,7 +950,7 @@ function startUser(u) {
       teardownData(); closeSheet();
       if (d.role === 'user' || d.role === 'admin') { S.tab = S.admin ? 'all' : 'mine'; subscribeData(); }
     }
-    S.phase = d.role === 'user' || d.role === 'admin' ? 'app' : d.role === 'removed' ? 'removed' : 'pending';
+    S.phase = d.role === 'removed' ? 'removed' : d.nameSet !== true ? 'name' : d.role === 'user' || d.role === 'admin' ? 'app' : 'pending';
     schedule();
   }, err => { console.error(err); S.phase = 'error'; paint(); });
 }
