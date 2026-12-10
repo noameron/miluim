@@ -79,6 +79,11 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 40%}
 .qplaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px;margin:8px 0 2px}.qplaces .btn{min-height:52px;font-size:17px}
 .opts.free{max-height:none;overflow:visible}
+.flabel{font-weight:600;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:stretch;border:1.5px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}.chip.add{border-style:dashed}
+.chip button{min-height:44px;border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0 14px}
+.chip .cx{padding:0;width:34px;font-size:20px;line-height:1;opacity:.75;border-inline-start:1px solid currentColor}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}#newCatRow{margin-top:2px}
 #toast{display:flex;align-items:center;gap:12px;pointer-events:none}body.lock #toast{bottom:auto;top:12px}#toast .tbtn{pointer-events:auto;margin-inline-start:auto;flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .grph{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:10px 0 -2px}.grph .num{background:var(--soft);border-radius:999px;padding:0 8px;font-size:13px}
 .improw{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.improw b{min-width:3.6em}.improw span{flex:1}.improw .badge{align-self:center;flex:none}
@@ -176,12 +181,12 @@ const L = {
   goneTitle: ['No access', 'אין גישה'], goneMsg: ['Your access to the tracker was removed. Ask an admin if this is a mistake.', 'הגישה שלך למעקב הוסרה. פנו למנהל אם זו טעות.'],
   errTitle: ['Something went wrong', 'משהו השתבש'], tryAgain: ['Try again', 'נסו שוב'], errMsg: ['The tracker couldn’t load your account. Reload to try again.', 'לא הצלחתי לטעון את החשבון שלך. טענו מחדש ונסו שוב.'],
   signOut: ['Sign out', 'התנתקות'], yourName: ['Your name', 'השם שלך'], profile: ['Your profile', 'הפרופיל שלך'], lang: ['Language', 'שפה'],
-  tMine: ['Mine', 'שלי'], tAll: ['Phones', 'טלפונים'], tPeople: ['People', 'אנשים'], tSetup: ['Setup', 'הגדרות'],
-  titleUser: ['Your phones', 'הטלפונים שלך'], titleAll: ['Every phone, right now', 'כל הטלפונים, ברגע זה'], titlePeople: ['People', 'אנשים'], titleSetup: ['Setup', 'הגדרות'],
+  tMine: ['Mine', 'שלי'], tAll: ['Devices', 'מכשירים'], tPeople: ['People', 'אנשים'], tSetup: ['Setup', 'הגדרות'],
+  titleUser: ['Your phones', 'הטלפונים שלך'], titleAll: ['Every device, right now', 'כל המכשירים, ברגע זה'], titlePeople: ['People', 'אנשים'], titleSetup: ['Setup', 'הגדרות'],
   fWith: ['with you', 'אצלך'], fWait: ['waiting for you', 'מחכים לאישורך'], fLate: ['overdue', 'באיחור'],
-  fPhones: ['phones', 'טלפונים'], fPeople: ['with people', 'אצל אנשים'], fStore: ['at places', 'במקומות'], fWay: ['on the way', 'בדרך'], fAttn: ['need attention', 'דורשים טיפול'],
+  fPhones: ['devices', 'מכשירים'], fPeople: ['with people', 'אצל אנשים'], fStore: ['at places', 'במקומות'], fWay: ['on the way', 'בדרך'], fAttn: ['need attention', 'דורשים טיפול'],
   fPpl: ['people', 'אנשים'], fAdm: ['admins', 'מנהלים'], fReq: ['asking to join', 'מבקשים להצטרף'], fSpots: ['storage spots', 'מקומות אחסון'], fDays: ['days until overdue', 'ימים עד איחור'],
-  scan: ['Scan a phone', 'סריקת טלפון'], add: ['Add phone', 'הוספת טלפון'],
+  scan: ['Scan a device', 'סריקת מכשיר'], add: ['Add device', 'הוספת מכשיר'],
   sWait: ['Waiting for you', 'מחכים לאישורך'], sWith: ['With you', 'אצלך עכשיו'],
   eWait: ['Nothing is waiting for you.', 'אין טלפונים שמחכים לאישורך.'], eWith: ['No phones with you right now.', 'אין אצלך טלפונים כרגע.'],
   from: ['From {n}', 'מאת {n}'], fromAdmin: ['From an admin', 'ממנהל'], accept: ['Accept', 'אישור קבלה'], decline: ['Decline', 'דחייה'],
@@ -203,11 +208,11 @@ const L = {
   notYours: ['That phone isn’t recorded with you. Ask whoever has it to pass it to you in the tracker.', 'הטלפון הזה לא רשום אצלך. בקשו ממי שמחזיק בו להעביר אותו אליך במעקב.'],
   typeSerial: ['Or type the serial', 'או הקלידו מספר סידורי'], find: ['Find', 'חיפוש'],
   unknownCode: ['No phone has the code {c}.', 'אין טלפון עם הקוד {c}.'], addThis: ['Add it as a new phone', 'הוספה כטלפון חדש'],
-  search: ['Search serial, name, model or person', 'חיפוש לפי מספר סידורי, שם, דגם או אדם'],
+  search: ['Search serial, category or person', 'חיפוש לפי מספר סידורי, קטגוריה או אדם'],
   fl_all: ['All', 'הכול'], fl_people: ['With people', 'אצל אנשים'], fl_store: ['At places', 'במקומות'], fl_way: ['On the way', 'בדרך'], fl_issue: ['Problems', 'בעיות'], fl_late: ['Overdue', 'באיחור'], fl_none: ['Not placed', 'לא שובצו'],
-  eAll: ['No phones yet. Add your first one with “Add phone”.', 'עדיין אין טלפונים. הוסיפו את הראשון בכפתור „הוספת טלפון”.'], eMatch: ['No phones match.', 'אין טלפונים שתואמים לחיפוש.'],
+  eAll: ['No devices yet. Add your first one with “Add device”.', 'עדיין אין מכשירים. הוסיפו את הראשון בכפתור "הוספת מכשיר".'], eMatch: ['No devices match.', 'אין מכשירים שתואמים לחיפוש.'],
   withN: ['With {n}', 'אצל {n}'], withYou: ['With you', 'אצלך'], inS: ['At {s}', 'ב-{s}'], wayFT: ['On the way · {a} → {b}', 'בדרך · מ-{a} אל {b}'], wayTo: ['On the way to {b}', 'בדרך אל {b}'], unplaced: ['Not placed yet', 'טרם שובץ'], since: ['since {d}', 'מאז {d}'],
-  serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Name', 'שם'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
+  serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Category', 'קטגוריה'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
   labelPh: ['e.g. ליונט, משואה, משיב', 'למשל: ליונט, משואה, משיב'], startsIn: ['Starts at', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
   dupSerial: ['A phone with this serial already exists.', 'כבר יש טלפון עם המספר הסידורי הזה.'], needSerial: ['Enter the serial number.', 'הזינו מספר סידורי.'],
   where: ['Where it is', 'איפה הוא'], history: ['History', 'היסטוריה'], noHist: ['No history yet.', 'אין עדיין היסטוריה.'],
@@ -230,13 +235,15 @@ const L = {
   lateAfter: ['Flag a phone as overdue after', 'סימון טלפון כ„באיחור” אחרי'], days: ['days with one person (0 = never)', 'ימים אצל אותו אדם (0 = אף פעם)'],
   labels: ['QR labels', 'תוויות QR'], printLabels: ['Print all labels', 'הדפסת כל התוויות'], labelsHint: ['Each label’s code holds the phone’s serial number, so scanning it finds the phone.', 'הקוד בכל תווית מכיל את המספר הסידורי של הטלפון, כך שסריקה מוצאת אותו.'],
   privacy: ['Regular users only ever receive the phones they hold or that are being passed to them. Everything else, including history, is blocked by the database rules.', 'משתמשים רגילים מקבלים רק את הטלפונים שאצלם או שמועברים אליהם. כל השאר, כולל ההיסטוריה, חסום על ידי כללי מסד הנתונים.'],
-  importBtn: ['Import list', 'ייבוא רשימה'], importHint: ['Paste a list like your WhatsApp report: one phone per line, with its number and where it is. Places and people are matched by name; anyone else is noted as “not in the app”.', 'הדביקו רשימה כמו הדוח בוואטסאפ: טלפון בכל שורה, עם המספר שלו ואיפה הוא. מקומות ואנשים מזוהים לפי השם; כל השאר נרשמים כ"לא באפליקציה".'],
-  importModel: ['Name for new devices', 'שם למכשירים חדשים'], importGo: ['Save {n} phones', 'שמירת {n} טלפונים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
-  tImported: ['{n} phones saved', 'נשמרו {n} טלפונים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
+  importBtn: ['Import list', 'ייבוא רשימה'], importHint: ['Paste a list like your WhatsApp report: one device per line, with its number and where it is. Places and people are matched by name; anyone else is noted as “not in the app”.', 'הדביקו רשימה כמו הדוח בוואטסאפ: מכשיר בכל שורה, עם המספר שלו ואיפה הוא. מקומות ואנשים מזוהים לפי השם; כל השאר נרשמים כ"לא באפליקציה".'],
+  importModel: ['Category for new devices', 'קטגוריה למכשירים חדשים'], importGo: ['Save {n} devices', 'שמירת {n} מכשירים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
+  tImported: ['{n} devices saved', 'נשמרו {n} מכשירים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
   fixName: ['Or type who has it (not in the app yet)', 'או הקלידו אצל מי הוא (מי שעוד לא באפליקציה)'], h_asx: ['{w} recorded it with someone not in the app', '{w} רשם/ה אותו אצל מי שלא באפליקציה'],
-  tmplBtn: ['Copy Message', 'העתקת הודעה'], tmplHead: ['Message title', 'כותרת ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
+  tmplBtn: ['Copy Message', 'העתקת הודעה'], tmplHead: ['Message opening', 'פתיח ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
   tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned phones', 'טלפונים לא משויכים'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No phones', 'אף טלפון'],
-  tmplHint: ['Copy Message on the Phones tab copies every device’s serial number and location, under a heading for each device name. Paste it anywhere.', 'הכפתור "העתקת הודעה" בלשונית טלפונים מעתיק את המספר הסידורי והמיקום של כל מכשיר, תחת כותרת לכל שם מכשיר. אפשר להדביק אותה בכל מקום.'],
+  tmplHint: ['Copy Message on the Devices tab copies the opening, then every device’s serial number and location under a heading for its category. Paste it anywhere.', 'הכפתור "העתקת הודעה" בלשונית מכשירים מעתיק את הפתיח, ואחריו את המספר הסידורי והמיקום של כל מכשיר תחת כותרת הקטגוריה שלו. אפשר להדביק בכל מקום.'],
+  newCat: ['+ New', '+ חדשה'], newCatPh: ['New category name', 'שם קטגוריה חדשה'], addCatBtn: ['Add', 'הוספה'], needCat: ['Choose or type a category.', 'בחרו או הקלידו קטגוריה.'],
+  rmCat: ['Remove {c}', 'הסרת {c}'], catRemoved: ['Category {c} removed', 'הקטגוריה {c} הוסרה'], catMoved: ['Category {c} removed. Its {n} devices moved to {d}.', 'הקטגוריה {c} הוסרה. {n} המכשירים שלה עברו ל-{d}.'],
   tMsgCopied: ['Message copied. Paste it anywhere.', 'ההודעה הועתקה. אפשר להדביק אותה בכל מקום.'], copyFail: ['Couldn’t copy by itself here. Press and hold the text to copy it.', 'לא הצלחתי להעתיק אוטומטית. לחצו לחיצה ארוכה על הטקסט כדי להעתיק.'],
   undo: ['Undo', 'ביטול'], tUndone: ['Undone', 'בוטל'], h_undo: ['{w} undid a change', '{w} ביטל/ה שינוי'], tRec: ['{p} is now with {n}', '{p} אצל {n} עכשיו'], alreadyTo: ['It’s already on its way to {n}.', 'הוא כבר בדרך אל {n}.'],
   accAll: ['Accept all ({n})', 'אישור הכול ({n})'], tAccAll: ['{n} phones are now with you', '{n} טלפונים אצלך עכשיו'],
@@ -351,8 +358,9 @@ const adminFixName = (pid, name) => commit(pid, {where: 'x', holder: null, spot:
 const adminStatus = (pid, status, note) => commit(pid, {status, note}, {k: 'st', status, note});
 const adminCx = pid => commit(pid, NOPEND(), {k: 'cx'});
 const adminEdit = (pid, f) => commit(pid, f, {k: 'ed'});
-async function adminAdd(f, start) {
+async function adminAdd(f, start, cats) {
   const F = S.F, ref = F.doc(F.collection(S.db, 'phones')), b = F.writeBatch(S.db), ev = F.collection(S.db, 'events');
+  if (cats) b.set(F.doc(S.db, 'config', 'main'), {cats}, {merge: true});
   const kind = start.slice(0, 2), val = start.slice(2);
   const at = kind === 's:' ? {where: 's', spot: val} : kind === 'p:' ? {where: 'p', holder: val} : kind === 'x:' ? {where: 'x', holderName: val} : {where: 'n'};
   b.set(ref, {...f, created: TS(), updatedAt: TS(), status: 'ok', note: '', holder: null, spot: null, holderName: null, ...at, since: at.where === 'n' ? null : TS(), ...NOPEND()});
@@ -458,23 +466,19 @@ const VIEW = {
     }
   },
   all: {
-    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button><button class="btn" type="button" data-a="import" id="importBtn">${ICON.list}${esc(t('importBtn'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"><div class="fl" id="fl"></div></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
-      const ids = Object.keys(S.phones), cnt = {}, rows = [], qq = S.q.trim().toLowerCase(), qn = norm(S.q);
-      for (const k in FL) cnt[k] = 0;
+      const ids = Object.keys(S.phones), rows = [], qq = S.q.trim().toLowerCase(), qn = norm(S.q);
       for (const pid of ids) {
-        const x = look(pid), p = x.p;
-        for (const k in FL) if (FL[k](x)) cnt[k]++;
-        if (!FL[S.flt](x)) continue;
+        const p = S.phones[pid];
         if (qq) {
           const hay = [p.label, p.model, p.notes, p.holderName, p.holder ? plain(p.holder) : '', p.spot ? S.spots[p.spot]?.name : '', p.pendingTo ? plain(p.pendingTo) : ''].join(' ').toLowerCase();
           if (!hay.includes(qq) && !(qn && (norm(p.serial).includes(qn) || norm(p.alt).includes(qn)))) continue;
         }
         rows.push(pid);
       }
-      $('#fl').innerHTML = Object.keys(FL).filter(k => k === 'all' || cnt[k] || S.flt === k).map(k => `<button type="button" data-a="flt" data-id="${k}" aria-pressed="${S.flt === k}">${esc(t('fl_' + k))} <span class="num">${cnt[k]}</span></button>`).join('');
       rows.sort((a, b) => byLoc(S.phones[a], S.phones[b]));
       const per = {};
       for (const pid of rows) { const k = locOf(S.phones[pid]).key; per[k] = (per[k] || 0) + 1; }
@@ -507,15 +511,15 @@ const VIEW = {
   },
   setup: {
     skel: () => `<section class="sec"><h2>${esc(t('spots'))}</h2><form id="spotForm" class="row2"><input id="spotName" placeholder="${esc(t('spotPh'))}" maxlength="60" aria-label="${esc(t('spots'))}"><button class="btn pri" type="submit">${ICON.plus}${esc(t('addSpot'))}</button></form><div class="list" id="slist" style="margin-top:12px"></div></section>
-<section class="sec"><h2>${esc(t('tmplBtn'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('tmplHint'))}</p><form id="msgForm" class="field"><label for="msgTitle">${esc(t('tmplHead'))}</label><div class="row2"><input id="msgTitle" maxlength="80"><button class="btn" type="submit">${esc(t('save'))}</button></div></form><p class="grp">${esc(t('tmplTick'))}</p><div class="fl" id="msgTick" style="margin-top:6px"></div></section>
+<section class="sec"><h2>${esc(t('tmplBtn'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('tmplHint'))}</p><form id="msgForm" class="field"><label for="msgHead">${esc(t('tmplHead'))}</label><textarea id="msgHead" rows="2" maxlength="300" dir="auto"></textarea><button class="btn" type="submit" style="justify-self:start">${esc(t('save'))}</button></form><p class="grp">${esc(t('tmplTick'))}</p><div class="fl" id="msgTick" style="margin-top:6px"></div></section>
 <section class="sec"><h2>${esc(t('lateAfter'))}</h2><form id="cfgForm" class="row2"><input id="lateDays" type="number" min="0" max="365" inputmode="numeric" aria-label="${esc(t('days'))}"><button class="btn" type="submit">${esc(t('save'))}</button></form><p class="empty">${esc(t('days'))}</p></section>
 <section class="sec"><h2>${esc(t('labels'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('labelsHint'))}</p><button class="btn" type="button" data-a="labels">${esc(t('printLabels'))}</button></section>
 <p class="note">${esc(t('privacy'))}</p>`,
     fill() {
       const ld = $('#lateDays');
       if (ld && D.activeElement !== ld) ld.value = lateDays();
-      const mt = $('#msgTitle'), tk = tickRule();
-      if (mt && D.activeElement !== mt) mt.value = S.cfg.reportTitle || t('defTitle');
+      const mt = $('#msgHead'), tk = tickRule();
+      if (mt && D.activeElement !== mt) mt.value = msgHead();
       $('#msgTick').innerHTML = ['free', 'issue', 'none'].map(k => `<button type="button" data-a="mtick" data-id="${k}" aria-pressed="${tk === k}">${esc(t('tick_' + k))}</button>`).join('');
       const cnt = {};
       for (const p of Object.values(S.phones)) if (p.where === 's' && p.spot) cnt[p.spot] = (cnt[p.spot] || 0) + 1;
@@ -662,11 +666,24 @@ function openPerson(uid) {
   const roleBtns = uid === S.me ? '' : `<div class="acts">${u.role === 'admin' ? `<button type="button" class="btn" data-a="role" data-id="${esc(uid)}" data-r="user">${esc(t('makeUser'))}</button>` : `<button type="button" class="btn" data-a="role" data-id="${esc(uid)}" data-r="admin">${esc(t('makeAdmin'))}</button>`}<button type="button" class="btn danger" data-a="role" data-id="${esc(uid)}" data-r="removed">${esc(t('removeAccess'))}</button></div>`;
   openSheet(head(who(uid)) + `${S.emails[uid]?.email ? `<p class="meta" style="margin-top:-6px">${esc(S.emails[uid].email)}</p>` : ''}<div class="list" style="margin-top:12px">${ids.map(phoneRow).join('') || `<p class="empty">${esc(t('nPhones', {n: 0}))}</p>`}</div>${roleBtns}`);
 }
-const namesList = () => `<datalist id="names">${[...new Set(Object.values(S.phones).map(p => String(p.model || '').trim()).filter(Boolean))].sort(byName).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+const DEF_CAT = 'ליונט';
+function catList() {
+  const saved = Array.isArray(S.cfg.cats) ? S.cfg.cats : null, out = [DEF_CAT];
+  for (const c of saved || []) { const v = String(c || '').trim(); if (v && !out.includes(v)) out.push(v); }
+  if (!saved) out.push(...[...new Set(Object.values(S.phones).map(p => String(p.model || '').trim()))].filter(v => v && !out.includes(v)).sort(byName));
+  return out;
+}
+const saveCats = list => S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {cats: list}, {merge: true});
+function catField(sel, list = catList()) {
+  const isNew = !list.includes(sel);
+  const chip = c => `<span class="chip${c === sel ? ' on' : ''}"><button type="button" data-a="cat" data-id="${esc(c)}" aria-pressed="${c === sel}"><bdi>${esc(c)}</bdi></button>${c === DEF_CAT ? '' : `<button type="button" class="cx" data-a="catx" data-id="${esc(c)}" aria-label="${esc(t('rmCat', {c}))}">×</button>`}</span>`;
+  return `<div class="field" id="catBox"><span class="flabel">${esc(t('model'))}</span><div class="chips" id="catChips">${list.map(chip).join('')}<span class="chip add${isNew ? ' on' : ''}"><button type="button" data-a="cat" data-id="" aria-pressed="${isNew}">${esc(t('newCat'))}</button></span></div>
+<div class="row2" id="newCatRow"${isNew ? '' : ' hidden'}><input id="f_newcat" maxlength="40" autocomplete="off" placeholder="${esc(t('newCatPh'))}" aria-label="${esc(t('newCatPh'))}" value="${esc(isNew ? sel || '' : '')}"><button type="button" class="btn" data-a="catadd">${esc(t('addCatBtn'))}</button></div></div>`;
+}
+const catValue = () => { const on = $('#catChips .chip.on button[data-a="cat"]'); return on && on.dataset.id ? on.dataset.id : ($('#f_newcat')?.value || '').trim().slice(0, 40); };
 const serialField = val => `<div class="field"><label for="f_serial">${esc(t('serial'))}</label><div class="row2"><input id="f_serial" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(val || '')}"><button type="button" class="btn" data-a="fscan" aria-label="${esc(t('scan'))}">${ICON.cam}</button></div></div>`;
-const nameField = val => `<div class="field"><label for="f_name">${esc(t('model'))}</label><input id="f_name" maxlength="60" autocomplete="off" list="names" value="${esc(val || '')}" placeholder="${esc(t('labelPh'))}">${namesList()}</div>`;
 function editFormHtml(p) {
-  return `<form id="editForm" data-id="${esc(p.pid || '')}" novalidate>${serialField(p.serial)}${nameField(p.model)}
+  return `<form id="editForm" data-id="${esc(p.pid || '')}" novalidate>${serialField(p.serial)}${catField(String(p.model || '').trim() || DEF_CAT)}
 <div class="field"><label for="f_notes">${esc(t('notes'))}</label><textarea id="f_notes" rows="2" maxlength="300">${esc(p.notes || '')}</textarea></div>
 <p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('save'))}</button></form>`;
 }
@@ -676,20 +693,22 @@ function addFormHtml(serial = '') {
   const o = (v, txt) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(txt)}</option>`;
   const grp = (label, arr) => (arr.length ? `<optgroup label="${esc(label)}">${arr.join('')}</optgroup>` : '');
   return `<form id="addForm" novalidate><p class="note" id="fok" role="status" hidden style="margin-bottom:12px"></p>
-${serialField(serial)}${nameField(ls.get('pt-name'))}
+${serialField(serial)}${catField(DEF_CAT)}
 <div class="field"><label for="f_start">${esc(t('startsIn'))}</label><select id="f_start">${o('', t('optNone'))}${grp(t('pPlaces'), sp.map(id => o('s:' + id, S.spots[id].name)))}${grp(t('pPeople'), pp.map(id => o('p:' + id, plain(id))))}${grp(t('pNotApp'), [...xs.map(n => o('x:' + n, n)), o('x?', t('optSomeone'))])}</select></div>
 <div class="field" id="f_xwrap" hidden><label for="f_xname">${esc(t('startName'))}</label><input id="f_xname" maxlength="60" autocomplete="off"></div>
 <p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${ICON.plus}${esc(t('add'))}</button></form>`;
 }
 async function submitAdd(f) {
   const v = id => (f.querySelector('#' + id)?.value || '').trim(), err = $('#ferr');
-  const serial = v('f_serial'), name = v('f_name');
+  const serial = v('f_serial'), name = catValue(), list = catList(), newList = list.includes(name) ? null : [...list, name];
   let start = v('f_start');
   if (!serial) { err.textContent = t('needSerial'); return; }
+  if (!name) { err.textContent = t('needCat'); return; }
   if (dupSerial(serial)) { err.textContent = t('dupSerial'); return; }
   if (start === 'x?') { const n = v('f_xname').slice(0, 60); if (!n) { err.textContent = t('needWho'); return; } start = 'x:' + n; }
-  if (await run(() => adminAdd({serial, label: serial, model: name, alt: '', notes: ''}, start))) {
-    ls.set('pt-start', start); ls.set('pt-name', name);
+  if (await run(() => adminAdd({serial, label: serial, model: name, alt: '', notes: ''}, start, newList))) {
+    ls.set('pt-start', start);
+    if (newList) $('#catBox').outerHTML = catField(name, newList);
     const ok = $('#fok');
     if (ok) { ok.innerHTML = '✓ ' + t('tAdded', {p: '<bdi>' + esc(serial + (name ? ' · ' + name : '')) + '</bdi>'}); ok.hidden = false; }
     err.textContent = '';
@@ -699,10 +718,11 @@ async function submitAdd(f) {
 }
 async function submitEdit(f) {
   const v = id => (f.querySelector('#' + id)?.value || '').trim(), err = $('#ferr'), pid = f.dataset.id;
-  const serial = v('f_serial');
+  const serial = v('f_serial'), cat = catValue(), list = catList();
   if (!serial) { err.textContent = t('needSerial'); return; }
+  if (!cat) { err.textContent = t('needCat'); return; }
   if (dupSerial(serial, pid)) { err.textContent = t('dupSerial'); return; }
-  if (await run(() => adminEdit(pid, {serial, label: serial, model: v('f_name'), notes: v('f_notes')}), esc(t('tSaved')))) setTimeout(() => (S.phones[pid] ? openDetail(pid) : closeSheet()), 60);
+  if (await run(async () => { if (!list.includes(cat)) await saveCats([...list, cat]); await adminEdit(pid, {serial, label: serial, model: cat, notes: v('f_notes')}); }, esc(t('tSaved')))) setTimeout(() => (S.phones[pid] ? openDetail(pid) : closeSheet()), 60);
 }
 // one-time repair: devices added with their name in the old Name slot get it as their device name, and their serial back as the title
 let fixTried = false;
@@ -725,11 +745,13 @@ function openProfile() {
 
 // ---------- text message template (admins): one line per phone, grouped by model
 const BULLET = '\u2022\u2060  \u2060';
-function reportText(title, tick) {
-  const groups = {};
+const DEF_HEAD = "פלוגה ד\nדוח צ':";
+const msgHead = () => (typeof S.cfg.msgHead === 'string' ? S.cfg.msgHead : DEF_HEAD);
+function reportText(head, tick) {
+  const groups = {}, order = catList(), rank = m => (m === '' ? 1e9 : order.includes(m) ? order.indexOf(m) : 1e6);
   for (const p of Object.values(S.phones)) { const m = String(p.model || '').trim(); (groups[m] = groups[m] || []).push(p); }
-  const lines = [String(title || '').trim()];
-  for (const m of Object.keys(groups).sort((a, b) => (a === '') - (b === '') || byName(a, b))) {
+  const top = String(head || '').replace(/\s+$/, ''), lines = top ? top.split('\n') : [];
+  for (const m of Object.keys(groups).sort((a, b) => rank(a) - rank(b) || byName(a, b))) {
     if (m) lines.push(m + ':');
     groups[m].sort(byLoc).forEach((p, i) => {
       const st = p.status || 'ok', held = p.where === 'p' && p.holder;
@@ -740,7 +762,6 @@ function reportText(title, tick) {
       lines.push(`${BULLET}[${mark ? 'x' : ' '}] ${i + 1}. ${p.serial || p.label} - ${parts.filter(Boolean).join(' ')}`);
     });
   }
-  lines.push('', '####');
   return lines.join('\n');
 }
 const tickRule = () => (['free', 'issue', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free');
@@ -756,7 +777,7 @@ async function copyText(txt) {
   } catch (e) { return false; }
 }
 async function copyReport() {
-  const txt = reportText(S.cfg.reportTitle || t('defTitle'), tickRule());
+  const txt = reportText(msgHead(), tickRule());
   if (await copyText(txt)) { toast(esc(t('tMsgCopied'))); return; }
   openSheet(head(esc(t('tmplBtn'))) + `<p class="empty">${esc(t('copyFail'))}</p><textarea id="rText" rows="14" dir="auto" spellcheck="false" readonly aria-label="${esc(t('tmplBtn'))}">${esc(txt)}</textarea>${navigator.share ? `<div class="acts"><button type="button" class="btn pri" data-a="rshare">${esc(t('share'))}</button></div>` : ''}`);
   const a = $('#rText');
@@ -794,7 +815,7 @@ function importRows() {
 }
 function openImport(text = '') {
   openSheet(head(esc(t('importBtn'))) + `<p class="empty">${esc(t('importHint'))}</p><textarea id="impText" rows="6" dir="auto" spellcheck="false" aria-label="${esc(t('importBtn'))}">${esc(text)}</textarea>
-<div class="field" style="margin-top:12px"><label for="impModel">${esc(t('importModel'))}</label><input id="impModel" maxlength="60" value="${esc(defModel() || 'ליונט')}"></div>
+<div class="field" style="margin-top:12px"><label for="impModel">${esc(t('importModel'))}</label><input id="impModel" maxlength="40" value="${esc(DEF_CAT)}"></div>
 <button class="btn pri wide" type="button" data-a="impgo" id="impGo" disabled>${esc(t('importGo', {n: 0}))}</button><div id="impPrev" style="margin-top:6px"></div>`, {live: true, render: paintImport});
   paintImport();
 }
@@ -827,8 +848,9 @@ function paintImport() {
   go.textContent = t('importGo', {n: rows.length});
 }
 async function doImport(rows) {
-  const F = S.F, ev = F.collection(S.db, 'events');
+  const F = S.F, ev = F.collection(S.db, 'events'), list = catList(), extra = [...new Set(rows.map(r => r.model).filter(Boolean))].filter(c => !list.includes(c));
   let b = F.writeBatch(S.db), n = 0;
+  if (extra.length) { b.set(F.doc(S.db, 'config', 'main'), {cats: [...list, ...extra]}, {merge: true}); n++; }
   for (const r of rows) {
     const to = r.to, state = {where: to.where, holder: to.holder || null, spot: to.spot || null, holderName: to.holderName || null, since: to.where === 'n' ? null : TS(), ...NOPEND(), updatedAt: TS()};
     const k = to.where === 's' ? {k: 'mv', spot: to.spot} : to.where === 'p' ? {k: 'as', to: to.holder} : to.where === 'x' ? {k: 'asx', note: to.holderName} : null;
@@ -1002,6 +1024,35 @@ D.addEventListener('click', async e => {
     case 'addcode': openSheet(head(esc(t('add'))) + addFormHtml(id)); break;
     case 'accall': { const inc = incoming(); if (inc.length) await run(() => acceptAll(inc), esc(t('tAccAll', {n: inc.length}))); break; }
     case 'go': if (s && s.go) await s.go(id); break;
+    case 'cat': {
+      D.querySelectorAll('#catChips .chip').forEach(c => { const on = c.contains(b); c.classList.toggle('on', on); const lb = c.querySelector('[data-a="cat"]'); if (lb) lb.setAttribute('aria-pressed', String(on)); });
+      $('#newCatRow').hidden = !!id;
+      if (!id) $('#f_newcat').focus();
+      break;
+    }
+    case 'catadd': {
+      const v = ($('#f_newcat')?.value || '').trim().slice(0, 40), list = catList();
+      if (!v) { $('#f_newcat').focus(); break; }
+      const hit = list.find(c => nm(c) === nm(v));
+      if (hit) { $('#catBox').outerHTML = catField(hit, list); break; }
+      if (await run(() => saveCats([...list, v]))) $('#catBox').outerHTML = catField(v, [...list, v]);
+      break;
+    }
+    case 'catx': {
+      if (!id || id === DEF_CAT) break;
+      const list = catList(), nl = list.filter(c => c !== id), cur = catValue(), moved = Object.keys(S.phones).filter(pid => String(S.phones[pid].model || '').trim() === id);
+      const ok = await run(async () => { const F = S.F, bt = F.writeBatch(S.db); bt.set(F.doc(S.db, 'config', 'main'), {cats: nl}, {merge: true}); for (const pid of moved) bt.update(P(pid), {model: DEF_CAT, updatedAt: TS()}); await bt.commit(); });
+      if (!ok) break;
+      if ($('#catBox')) $('#catBox').outerHTML = catField(cur === id ? DEF_CAT : cur, nl);
+      toast(esc(moved.length ? t('catMoved', {c: id, n: moved.length, d: DEF_CAT}) : t('catRemoved', {c: id})), async () => {
+        const F = S.F, bt = F.writeBatch(S.db);
+        bt.set(F.doc(S.db, 'config', 'main'), {cats: list}, {merge: true});
+        for (const pid of moved) if (S.phones[pid]) bt.update(P(pid), {model: id, updatedAt: TS()});
+        await bt.commit();
+        if ($('#catBox')) $('#catBox').outerHTML = catField(catValue() || DEF_CAT, list);
+      });
+      break;
+    }
     case 'undo': { const f = undoFn; undoFn = null; $('#toast').hidden = true; if (f) await run(f, esc(t('tUndone'))); break; }
     case 'acc': if (ph && await run(() => accept({...ph, pid: id}), t('tAccepted', {p: pn(ph)}))) closeSheet(); break;
     case 'dec': if (ph && await run(() => decline({...ph, pid: id}), esc(t('tDeclined')))) closeSheet(); break;
@@ -1020,7 +1071,6 @@ D.addEventListener('click', async e => {
     case 'person': openPerson(id); break;
     case 'fix': if (ph) picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), places: true, noPlaces: 'noSpotsAdmin', someone: true,
       groups: () => [{label: t('pPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pNotApp'), items: xItems('')}], go: tg => adminGo(id, tg, true)}); break;
-    case 'import': openImport(); break;
     case 'impgo': { const rows = importRows(); if (rows.length && await run(() => doImport(rows), t('tImported', {n: rows.length}))) closeSheet(); break; }
     case 'st': openStatus(id, 'admin'); break;
     case 'ed': if (ph) openSheet(head(esc(t('aEdit'))) + editFormHtml({...ph, pid: id})); break;
@@ -1067,7 +1117,7 @@ D.addEventListener('submit', async e => {
   if (f.id === 'addForm') submitAdd(f);
   else if (f.id === 'editForm') submitEdit(f);
   else if (f.id === 'xForm') { const v = $('#xIn').value.trim().slice(0, 60); if (v && S.sheet && S.sheet.go) S.sheet.go('x:' + v); }
-  else if (f.id === 'msgForm') { const v = $('#msgTitle').value.trim().slice(0, 80); if (v) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {reportTitle: v}, {merge: true}), esc(t('tSaved'))); }
+  else if (f.id === 'msgForm') { const v = $('#msgHead').value.replace(/\s+$/, '').slice(0, 300); run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {msgHead: v}, {merge: true}), esc(t('tSaved'))); }
   else if (f.id === 'camFind') { const v = $('#camSerial').value.trim(); if (v) { closeCam(); handleCode(v); } }
   else if (f.id === 'spotForm') { const v = $('#spotName').value.trim(); if (v && await run(() => F.setDoc(F.doc(F.collection(S.db, 'spots')), {name: v}), esc(t('tSaved')))) $('#spotName').value = ''; }
   else if (f.id === 'cfgForm') { const raw = $('#lateDays').value; if (raw === '') return; const n = Math.max(0, Math.min(365, Math.round(Number(raw)))); if (Number.isFinite(n)) run(() => F.setDoc(F.doc(S.db, 'config', 'main'), {overdueDays: n}, {merge: true}), esc(t('tSaved'))); }
