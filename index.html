@@ -1360,6 +1360,26 @@ async function boot() {
     else { if (S.phase !== 'confirm') S.phase = 'signin'; paint(); }
   });
 }
+// stay current: when the app opens or comes back to the screen, load a newer version if one is published
+const BUILD = '20261214071011';
+let lastCheck = 0;
+async function checkUpdate() {
+  if (BUILD.startsWith('__') || Date.now() - lastCheck < 60000) return;
+  lastCheck = Date.now();
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), {cache: 'no-store'});
+    const v = r.ok ? (await r.text()).trim() : '';
+    if (!/^[0-9]{8,20}$/.test(v) || v === BUILD || S.sheet) return;
+    let tried = '';
+    try { tried = sessionStorage.getItem('pt-upd') || ''; sessionStorage.setItem('pt-upd', v); } catch (e) {}
+    if (tried === v) return;
+    const q = new URLSearchParams(location.search);
+    q.set('v', v);
+    location.replace(location.pathname + '?' + q + location.hash);
+  } catch (e) {}
+}
+D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible') checkUpdate(); });
+setTimeout(checkUpdate, 1500);
 grabLink();
 boot();
 </script>
