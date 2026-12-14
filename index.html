@@ -75,6 +75,10 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .tag.plain{padding-inline-start:16px}.tag.plain::before{display:none}
 .tag.hot{border:2px solid var(--acc)}.tag.hot::before{border-color:var(--acc)}
 .tag[data-a]{cursor:pointer}.tag[data-a]:hover{border-color:var(--mute)}
+.tag.crow{padding-inline-start:70px;min-height:74px}.tag.crow::before{display:none}
+.tick{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.tick[aria-pressed="true"]{background:#1f9d55;border-color:#1f9d55}.tag.crow.done{background:light-dark(#eefaf2,#0f2a1f);border-color:#1f9d55}
+.cntbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 2px;font-weight:600;min-height:44px}.cntbar .btn{flex:none}.cntbar .ok{color:#1f9d55}
 .tg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.tg h3{font-size:18px;overflow-wrap:anywhere}
 .toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 40%}
 .qplaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px;margin:8px 0 2px}.qplaces .btn{min-height:52px;font-size:17px}
@@ -162,6 +166,7 @@ const ls = {get: k => { try { return localStorage.getItem(k) || ''; } catch (e) 
 const ICON = {
   cam: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   plus: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   list: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   g: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 5.1c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3C6.5 7.1 9 5.1 12 5.1z"/></svg>'
@@ -240,7 +245,8 @@ const L = {
   tImported: ['{n} devices saved', 'נשמרו {n} מכשירים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
   fixName: ['Or type who has it (not in the app yet)', 'או הקלידו אצל מי הוא (מי שעוד לא באפליקציה)'], h_asx: ['{w} recorded it with someone not in the app', '{w} רשם/ה אותו אצל מי שלא באפליקציה'],
   tmplBtn: ['Copy Message', 'העתקת הודעה'], tmplHead: ['Message opening', 'פתיח ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
-  tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned phones', 'טלפונים לא משויכים'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No phones', 'אף טלפון'],
+  tmplTick: ['Put [x] next to', 'לסמן [x] ליד'], tick_free: ['Unassigned devices', 'מכשירים לא משויכים'], tick_count: ['Counted devices', 'מכשירים שנספרו'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No devices', 'אף מכשיר'], tickLbl: ['Counted', 'נספר'], counted: ['Counted {n} of {total}', 'נספרו {n} מתוך {total}'], countHint: ['Tick each device as you count it', 'סמנו כל מכשיר כשאתם סופרים אותו'],
+  clearTicks: ['Clear ticks', 'ניקוי סימונים'], tTicksCleared: ['Ticks cleared', 'הסימונים נוקו'],
   tmplHint: ['Copy Message on the Devices tab copies the opening, then every device’s serial number and location under a heading for its category. Paste it anywhere.', 'הכפתור "העתקת הודעה" בלשונית מכשירים מעתיק את הפתיח, ואחריו את המספר הסידורי והמיקום של כל מכשיר תחת כותרת הקטגוריה שלו. אפשר להדביק בכל מקום.'],
   newCat: ['+ New', '+ חדשה'], newCatPh: ['New category name', 'שם קטגוריה חדשה'], addCatBtn: ['Add', 'הוספה'], needCat: ['Choose or type a category.', 'בחרו או הקלידו קטגוריה.'],
   rmCat: ['Remove {c}', 'הסרת {c}'], catRemoved: ['Category {c} removed', 'הקטגוריה {c} הוסרה'], catMoved: ['Category {c} removed. Its {n} devices moved to {d}.', 'הקטגוריה {c} הוסרה. {n} המכשירים שלה עברו ל-{d}.'],
@@ -279,7 +285,7 @@ function ago(ts) {
 const when = ts => new Intl.DateTimeFormat(loc(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}).format(new Date(ts));
 
 const errText = e => String((e && e.code) || 'error') + ': ' + String((e && e.message) || '').slice(0, 240);
-const S = {errMsg: '', A: null, F: null, auth: null, db: null, user: null, me: null, role: '', admin: false, phase: 'boot', meDoc: null, linkSent: '',
+const S = {counted: {}, errMsg: '', A: null, F: null, auth: null, db: null, user: null, me: null, role: '', admin: false, phase: 'boot', meDoc: null, linkSent: '',
   tab: 'mine', q: '', flt: 'all', sheet: null, busy: false, need: new Set(), ready: new Set(), errs: {}, unsubs: [], unsubMe: null,
   cfg: {}, spots: {}, users: {}, emails: {}, invites: {}, phones: {}, ph1: {}, ph2: {}, events: {}, evPid: null, evUnsub: null};
 
@@ -442,9 +448,9 @@ function myCard(p) {
 <p class="meta">${p.pendingTo ? t('sending', {n: who(p.pendingTo)}) : esc(t('heldFor', {d: dur(now() - (ms(p.since) || now()))}))}</p>${chips(p.status, late, !!p.pendingTo)}
 <div class="acts">${acts}</div></article>`;
 }
-function phoneRow(pid) {
-  const x = look(pid), p = x.p, tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
-  return `<article class="tag" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
+function phoneRow(pid, count) {
+  const x = look(pid), p = x.p, on = !!(count && S.counted[pid]), tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
+  return `<article class="tag${count ? ' crow' : ''}${on ? ' done' : ''}" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0">${count ? `<button type="button" class="tick" data-a="tick" data-id="${esc(pid)}" aria-pressed="${on}" aria-label="${esc(t('tickLbl'))}">${on ? ICON.check : ''}</button>` : ''}<div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
 <p class="meta">${whereHtml(p)}${tail}</p>${chips(p.status, x.late, x.way)}</article>`;
 }
 function personCard(id, extra = '') {
@@ -467,7 +473,7 @@ const VIEW = {
     }
   },
   all: {
-    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="cntbar" id="cntBar"></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
@@ -481,13 +487,14 @@ const VIEW = {
         rows.push(pid);
       }
       rows.sort((a, b) => byLoc(S.phones[a], S.phones[b]));
-      const per = {};
-      for (const pid of rows) { const k = locOf(S.phones[pid]).key; per[k] = (per[k] || 0) + 1; }
+      const per = {}, pc = {}, done = ids.filter(pid => S.counted[pid]).length;
+      for (const pid of rows) { const k = locOf(S.phones[pid]).key; per[k] = (per[k] || 0) + 1; if (S.counted[pid]) pc[k] = (pc[k] || 0) + 1; }
+      $('#cntBar').innerHTML = ids.length ? `<span class="${done === ids.length ? 'ok' : ''}">${esc(done ? t('counted', {n: done, total: ids.length}) : t('countHint'))}</span>${done ? `<button type="button" class="btn" data-a="tickclr" id="tickClr">${esc(t('clearTicks'))}</button>` : ''}` : '';
       let html = '', last = null;
       for (const pid of rows) {
         const G = locOf(S.phones[pid]);
-        if (G.key !== last) { html += `<h3 class="grph"><bdi>${esc(G.label)}</bdi><span class="num">${per[G.key]}</span></h3>`; last = G.key; }
-        html += phoneRow(pid);
+        if (G.key !== last) { html += `<h3 class="grph"><bdi>${esc(G.label)}</bdi><span class="num">${done ? (pc[G.key] || 0) + '/' + per[G.key] : per[G.key]}</span></h3>`; last = G.key; }
+        html += phoneRow(pid, true);
       }
       $('#list').innerHTML = rows.length ? html : `<p class="empty">${esc(t(ids.length ? 'eMatch' : 'eAll'))}</p>`;
     }
@@ -521,7 +528,7 @@ const VIEW = {
       if (ld && D.activeElement !== ld) ld.value = lateDays();
       const mt = $('#msgHead'), tk = tickRule();
       if (mt && D.activeElement !== mt) mt.value = msgHead();
-      $('#msgTick').innerHTML = ['free', 'issue', 'none'].map(k => `<button type="button" data-a="mtick" data-id="${k}" aria-pressed="${tk === k}">${esc(t('tick_' + k))}</button>`).join('');
+      $('#msgTick').innerHTML = ['free', 'issue', 'count', 'none'].map(k => `<button type="button" data-a="mtick" data-id="${k}" aria-pressed="${tk === k}">${esc(t('tick_' + k))}</button>`).join('');
       const cnt = {};
       for (const p of Object.values(S.phones)) if (p.where === 's' && p.spot) cnt[p.spot] = (cnt[p.spot] || 0) + 1;
       const ids = Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name));
@@ -765,13 +772,13 @@ const DEF_HEAD = "פלוגה ד\nדוח צ':";
 const msgHead = () => (typeof S.cfg.msgHead === 'string' ? S.cfg.msgHead : DEF_HEAD);
 function reportText(head, tick) {
   const groups = {}, order = catList(), rank = m => (m === '' ? 1e9 : order.includes(m) ? order.indexOf(m) : 1e6);
-  for (const p of Object.values(S.phones)) { const m = catOf(p); (groups[m] = groups[m] || []).push(p); }
+  for (const [pid, p] of Object.entries(S.phones)) { const m = catOf(p); (groups[m] = groups[m] || []).push({...p, _pid: pid}); }
   const top = String(head || '').replace(/\s+$/, ''), lines = top ? top.split('\n') : [];
   for (const m of Object.keys(groups).sort((a, b) => rank(a) - rank(b) || byName(a, b))) {
     if (m) lines.push(m + ':');
     groups[m].sort(byLoc).forEach((p, i) => {
       const st = p.status || 'ok', held = p.where === 'p' && p.holder;
-      const mark = tick === 'issue' ? st !== 'ok' : tick === 'free' ? !['p', 's', 'x'].includes(p.where) && !p.pendingTo : false;
+      const mark = tick === 'count' ? !!S.counted[p._pid] : tick === 'issue' ? st !== 'ok' : tick === 'free' ? !['p', 's', 'x'].includes(p.where) && !p.pendingTo : false;
       const parts = [held ? plain(p.holder) : p.where === 's' && p.spot ? S.spots[p.spot]?.name || '' : p.where === 'x' ? p.holderName || '' : ''];
       if (p.pendingTo) parts.push('(' + t('rPass', {n: plain(p.pendingTo)}) + ')');
       if (st !== 'ok') parts.push('(' + t('st_' + st) + ')');
@@ -780,7 +787,7 @@ function reportText(head, tick) {
   }
   return lines.join('\n');
 }
-const tickRule = () => (['free', 'issue', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free');
+const tickRule = () => (['free', 'issue', 'count', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free');
 async function copyText(txt) {
   try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
   try {
@@ -1040,6 +1047,20 @@ D.addEventListener('click', async e => {
     case 'addcode': openSheet(head(esc(t('add'))) + addFormHtml(id)); break;
     case 'accall': { const inc = incoming(); if (inc.length) await run(() => acceptAll(inc), esc(t('tAccAll', {n: inc.length}))); break; }
     case 'go': if (s && s.go) await s.go(id); break;
+    case 'tick': {
+      const on = !S.counted[id], ref = S.F.doc(S.db, 'config', 'count');
+      S.counted = {...S.counted, [id]: on};
+      schedule();
+      S.F.setDoc(ref, {[id]: on}, {merge: true}).catch(err => { console.error(err); S.counted = {...S.counted, [id]: !on}; schedule(); toast(esc(err && err.code === 'permission-denied' ? t('tDenied') : t('tFail'))); });
+      break;
+    }
+    case 'tickclr': {
+      const prev = {...S.counted}, ref = S.F.doc(S.db, 'config', 'count');
+      S.counted = {};
+      schedule();
+      S.F.setDoc(ref, {}).then(() => toast(esc(t('tTicksCleared')), () => S.F.setDoc(ref, prev))).catch(err => { console.error(err); S.counted = prev; schedule(); toast(esc(t('tFail'))); });
+      break;
+    }
     case 'cat': {
       D.querySelectorAll('#catChips .chip').forEach(c => { const on = c.contains(b); c.classList.toggle('on', on); const lb = c.querySelector('[data-a="cat"]'); if (lb) lb.setAttribute('aria-pressed', String(on)); });
       $('#newCatRow').hidden = !!id;
@@ -1192,7 +1213,7 @@ const toMap = snap => { const o = {}; snap.forEach(d => { o[d.id] = d.data({serv
 function teardownData() {
   for (const u of S.unsubs) { try { u(); } catch (e) {} }
   stopEvents();
-  S.unsubs = []; S.errs = {}; S.cfgKnown = S.spotsKnown = S.cfgSeeded = S.spotsEmpty = S.phonesKnown = S.usersKnown = false;
+  S.unsubs = []; S.errs = {}; S.counted = {}; S.cfgKnown = S.spotsKnown = S.cfgSeeded = S.spotsEmpty = S.phonesKnown = S.usersKnown = false;
   S.cfg = {}; S.spots = {}; S.users = {}; S.emails = {}; S.invites = {}; S.phones = {}; S.ph1 = {}; S.ph2 = {};
 }
 function subscribeData() {
@@ -1205,6 +1226,7 @@ function subscribeData() {
     on('emails', F.collection(db, 'emails'), s => { S.emails = toMap(s); });
     on('invites', F.collection(db, 'invites'), s => { S.invites = toMap(s); });
     on('phones', F.collection(db, 'phones'), s => { S.phones = toMap(s); S.phonesKnown = !s.metadata?.fromCache; });
+    on('count', F.doc(db, 'config', 'count'), s => { S.counted = s.exists() ? s.data() : {}; });
   } else {
     on('users', F.query(F.collection(db, 'users'), F.where('role', 'in', ['user', 'admin'])), s => { S.users = toMap(s); });
     on('ph1', F.query(F.collection(db, 'phones'), F.where('holder', '==', S.me)), s => { const old = S.ph1; S.ph1 = toMap(s); S.phones = {...S.ph1, ...S.ph2}; passResults(old, S.ph1); });
