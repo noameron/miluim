@@ -8,8 +8,9 @@ rules_version = '2';
 //    into Firestore Database > Rules in the Firebase console and press Publish.
 //
 // Roles live in users/{uid}.role: pending (asked to join), user, admin, removed.
-// Admins see and change everything. Users only ever receive the phones they hold
-// or that are being passed to them, and can only make the moves listed in memberMove().
+// Admins see and change everything. Users only ever receive the phones they hold,
+// and can only make the moves listed in memberMove(). Handing a phone to someone
+// takes effect at once; nobody has to accept it.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,22 +47,12 @@ service cloud.firestore {
     // The only changes a regular user can make to a phone.
     function memberMove() {
       return
-        // pass a phone I hold to another member (they still have to accept)
+        // give a phone I hold to another member, straight away. A handoff started before
+        // handoffs became instant stays as it is until an admin finishes or cancels it.
         (was('holder') == uid() && was('pendingTo') == null
-          && changed().hasOnly(['pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt'])
-          && newData().pendingTo is string && newData().pendingTo != uid() && isMemberUid(newData().pendingTo)
-          && newData().pendingFrom == uid() && newData().pendingAt == request.time && stamped())
-        // take back a pass I started
-        || (was('holder') == uid() && was('pendingTo') != null
-          && changed().hasOnly(['pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt']) && noPending() && stamped())
-        // accept a phone being passed to me
-        || (was('pendingTo') == uid()
           && changed().hasOnly(['where', 'holder', 'spot', 'since', 'pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt'])
-          && newData().where == 'p' && newData().holder == uid() && newData().spot == null
-          && newData().since == request.time && noPending() && stamped())
-        // decline a phone being passed to me
-        || (was('pendingTo') == uid()
-          && changed().hasOnly(['pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt']) && noPending() && stamped())
+          && newData().where == 'p' && newData().holder is string && newData().holder != uid() && isMemberUid(newData().holder)
+          && newData().spot == null && newData().since == request.time && noPending() && stamped())
         // put a phone I hold back in a storage spot
         || (was('holder') == uid()
           && changed().hasOnly(['where', 'holder', 'spot', 'since', 'pendingTo', 'pendingFrom', 'pendingAt', 'updatedAt'])
@@ -116,7 +107,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Phone numbers, for the WhatsApp button. Only admins see or change them.
+    // contacts/{uid} is an app user's number; any other id is a person without the app, by name.
+    match /contacts/{c} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && newData().keys().hasOnly(['name', 'uid', 'tel', 'at'])
+        && newData().get('tel', '') is string
+        && (newData().get('tel', '') == '' || newData().get('tel', '').matches('[+]9725[0-9]{8}'))
+        && newData().get('uid', c) == c
+        && newData().get('name', '') is string && newData().get('name', '').size() <= 60;
+    }
+
     match /phones/{p} {
+      // pendingTo: only for handoffs started before they became instant, while older copies of the app are still open
       allow read: if isAdmin() || (isMember() && (resource.data.get('holder', null) == uid() || resource.data.get('pendingTo', null) == uid()));
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (isMember() && memberMove());

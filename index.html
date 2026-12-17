@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phone tracker</title>
-<meta name="description" content="Shared tracker for a group of phones: who has which phone, handoffs the receiver accepts, storage spots and statuses.">
+<meta name="description" content="Shared tracker for a group of phones: who has which phone, storage spots, statuses and a quick WhatsApp to whoever holds one.">
 <meta name="theme-color" content="#4fb3e8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -80,8 +80,14 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .tick[aria-pressed="true"]{background:#1f9d55;border-color:#1f9d55}.tag.crow.done{background:light-dark(#eefaf2,#0f2a1f);border-color:#1f9d55}
 .cntbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 2px;font-weight:600;min-height:44px}.cntbar .btn{flex:none}.cntbar .ok{color:#1f9d55}
 .tg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.tg h3{font-size:18px;overflow-wrap:anywhere}
-.toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 40%}.toolbtns #tplBtn{flex:0 0 auto}
-.tplprev{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:12px 14px;margin:6px 0 0;font:inherit;font-size:15px;line-height:1.55;max-height:45vh;overflow:auto}#tplText{line-height:1.5;unicode-bidi:plaintext}
+.toolbtns{display:flex;flex-wrap:wrap;gap:8px}.toolbtns .btn{flex:1 1 40%}
+.tplprev{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:12px 14px;margin:6px 0 0;font:inherit;font-size:15px;line-height:1.55;max-height:45vh;overflow:auto}#tplText,#waText{line-height:1.5;unicode-bidi:plaintext}
+.phl{display:grid;gap:6px;margin:6px 0 12px}.phl div{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
+.phb{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.wab{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#1da851;display:grid;place-items:center}
+.wab img,.btn.wa img{width:26px;height:26px;display:block;filter:invert(1)}.btn.wa img{width:22px;height:22px}
+.tag.hasw{padding-inline-end:70px}.btn.wa{background:#1da851;border-color:#1da851;color:#fff}
+.telrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}.telrow .tel{font-weight:600;margin-inline-end:4px}
 .qplaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px;margin:8px 0 2px}.qplaces .btn{min-height:52px;font-size:17px}
 .opts.free{max-height:none;overflow:visible}
 .flabel{font-weight:600;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -124,6 +130,11 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px 
 .opts{display:grid;gap:8px;margin:12px 0;max-height:46vh;overflow:auto}
 .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:start;cursor:pointer;font-weight:500}
 .opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.opt.add{border-style:dashed;font-weight:600}
+.mwin{position:fixed;inset:0;z-index:30;display:grid;align-items:start;justify-items:center;padding:max(16px,6vh) 16px 16px}
+.mpanel{position:relative;width:min(420px,100%);max-height:calc(100% - 8px);overflow:auto;background:var(--bg);border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 50px rgb(0 0 0/.3);animation:up .18s ease-out}
+.mpanel h2{font-size:21px;margin:0 0 14px}.mpanel .err{margin:2px 0 0}.mpanel .acts{margin-top:4px}.mpanel .acts .btn{flex:1}
+@media(min-width:700px){.mwin{align-items:center}}
 .grp{font-size:13px;font-weight:600;color:var(--mute);margin:6px 0 0}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:16px 0 0}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 6px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
@@ -147,6 +158,7 @@ body.busy .btn{opacity:.6;pointer-events:none}
 @media print{body>*:not(#print){display:none!important}#print{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6mm;color:#000}.lab{break-inside:avoid;text-align:center;font:11px/1.3 Inter,Heebo,sans-serif;border:1px dashed #999;padding:3mm}.lab svg{width:100%;height:auto;display:block}.lab b{display:block}}
 </style>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-a="close"></div><div class="panel" role="dialog" aria-modal="true" id="sbody"></div></div>
+<div class="mwin" id="mwin" hidden><div class="scrim" data-a="mclose"></div><form class="mpanel" id="mForm" role="dialog" aria-modal="true" aria-labelledby="mTitle" novalidate></form></div>
 <div class="camv" id="camv" hidden><div class="camwrap"><video id="vid" playsinline muted autoplay></video><div class="aim"></div></div><div class="camui"><p id="camMsg" role="status"></p><form id="camFind" class="row2"><input id="camSerial" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit" id="camFindBtn"></button></form><div class="row2"><button class="btn" type="button" data-a="photo" id="photoBtn"></button><button class="btn pri" type="button" data-a="camclose" id="camClose"></button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
@@ -157,6 +169,7 @@ body.busy .btn{opacity:.6;pointer-events:none}
 const FV = '10.12.2';
 const ZX = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js';
 const QRG = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const WAI = 'https://cdn.jsdelivr.net/npm/simple-icons@16.35.0/icons/whatsapp.svg';
 const D = document, $ = s => D.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const norm = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -188,27 +201,24 @@ const L = {
   goneTitle: ['No access', 'אין גישה'], goneMsg: ['Your access to the tracker was removed. Ask an admin if this is a mistake.', 'הגישה שלך למעקב הוסרה. פנו למנהל אם זו טעות.'],
   errTitle: ['Something went wrong', 'משהו השתבש'], tryAgain: ['Try again', 'נסו שוב'], errMsg: ['The tracker couldn’t load your account. Reload to try again.', 'לא הצלחתי לטעון את החשבון שלך. טענו מחדש ונסו שוב.'],
   signOut: ['Sign out', 'התנתקות'], yourName: ['Your name', 'השם שלך'], profile: ['Your profile', 'הפרופיל שלך'], lang: ['Language', 'שפה'],
-  tMine: ['Mine', 'שלי'], tAll: ['Devices', 'מכשירים'], tPeople: ['People', 'אנשים'], tSetup: ['Setup', 'הגדרות'],
-  titleUser: ['Your phones', 'הטלפונים שלך'], titleAll: ['Every device, right now', 'כל המכשירים, ברגע זה'], titlePeople: ['People', 'אנשים'], titleSetup: ['Setup', 'הגדרות'],
-  fWith: ['with you', 'אצלך'], fWait: ['waiting for you', 'מחכים לאישורך'], fLate: ['overdue', 'באיחור'],
+  tMine: ['Mine', 'שלי'], tAll: ['Devices', 'מכשירים'], tMsgs: ['Messages', 'הודעות'], tPeople: ['People', 'אנשים'], tSetup: ['Setup', 'הגדרות'],
+  titleUser: ['Your phones', 'הטלפונים שלך'], titleAll: ['Every device, right now', 'כל המכשירים, ברגע זה'], titleMsgs: ['Message templates', 'תבניות הודעות'], titlePeople: ['People', 'אנשים'], titleSetup: ['Setup', 'הגדרות'],
+  fWith: ['with you', 'אצלך'], fLate: ['overdue', 'באיחור'],
   fPhones: ['devices', 'מכשירים'], fPeople: ['with people', 'אצל אנשים'], fStore: ['at places', 'במקומות'], fWay: ['on the way', 'בדרך'], fAttn: ['need attention', 'דורשים טיפול'],
   fPpl: ['people', 'אנשים'], fAdm: ['admins', 'מנהלים'], fReq: ['asking to join', 'מבקשים להצטרף'], fSpots: ['storage spots', 'מקומות אחסון'], fDays: ['days until overdue', 'ימים עד איחור'],
   scan: ['Scan a device', 'סריקת מכשיר'], add: ['Add device', 'הוספת מכשיר'],
-  sWait: ['Waiting for you', 'מחכים לאישורך'], sWith: ['With you', 'אצלך עכשיו'],
-  eWait: ['Nothing is waiting for you.', 'אין טלפונים שמחכים לאישורך.'], eWith: ['No phones with you right now.', 'אין אצלך טלפונים כרגע.'],
-  from: ['From {n}', 'מאת {n}'], fromAdmin: ['From an admin', 'ממנהל'], accept: ['Accept', 'אישור קבלה'], decline: ['Decline', 'דחייה'],
-  heldFor: ['With you for {d}', 'אצלך כבר {d}'], sending: ['Sending to {n} · waiting for them to accept', 'בהעברה אל {n} · ממתין לאישור'], cancel: ['Cancel', 'ביטול'],
+  sWith: ['With you', 'אצלך עכשיו'], eWith: ['No phones with you right now.', 'אין אצלך טלפונים כרגע.'],
+  heldFor: ['With you for {d}', 'אצלך כבר {d}'], cancel: ['Cancel', 'ביטול'],
   pass: ['Pass to…', 'העברה ל…'], report: ['Report a problem', 'דיווח על בעיה'],
   st_ok: ['OK', 'תקין'], st_broken: ['Broken', 'תקול'], st_repair: ['In repair', 'בתיקון'], st_lost: ['Lost', 'אבד'], fine: ['It works fine again', 'הוא תקין שוב'],
   late: ['Overdue', 'באיחור'], way: ['On the way', 'בדרך'],
-  passTo: ['Pass {p} to', 'העברת {p} אל'], passHint: ['Tap where it goes. A place takes it right away; a person gets it once they tap Accept.', 'הקישו לאן הוא עובר. מקום מקבל אותו מיד; אדם מקבל אותו אחרי שהוא מאשר.'],
+  passTo: ['Pass {p} to', 'העברת {p} אל'], passHint: ['Tap where it goes. It’s recorded right away.', 'הקישו לאן הוא עובר. זה נרשם מיד.'],
   findPerson: ['Search by name', 'חיפוש לפי שם'], noPeople: ['No one else has joined yet.', 'עדיין אף אחד אחר לא הצטרף.'], noMatchP: ['No matches.', 'אין תוצאות.'],
   send: ['Send', 'שליחה'], putIn: ['Put {p} back in', 'החזרת {p} אל'],
   noSpots: ['No places yet. An admin can add them in Setup.', 'עדיין אין מקומות. מנהל יכול להוסיף אותם בהגדרות.'], noSpotsAdmin: ['No places yet.', 'עדיין אין מקומות.'],
   whatsWrong: ['What’s going on with {p}?', 'מה קורה עם {p}?'], notePh: ['What happened? (optional)', 'מה קרה? (לא חובה)'], save: ['Save', 'שמירה'],
-  tAccepted: ['{p} is now with you', '{p} אצלך עכשיו'], tGot: ['{n} accepted {p}', '{p} התקבל אצל {n}'], tNo: ['{n} declined {p}. It’s still with you.', '{p} נדחה על ידי {n}. הוא עדיין אצלך.'], tSent: ['Sent to {n}. Waiting for them to accept.', 'נשלח אל {n}. ממתין לאישור שלהם.'],
   tBack: ['{p} is now at {s}', '{p} נמצא עכשיו ב-{s}'], tSaved: ['Saved', 'נשמר'], tFail: ['Couldn’t save. Check the connection and try again.', 'השמירה נכשלה. בדקו את החיבור ונסו שוב.'],
-  tDenied: ['That change wasn’t allowed. If it keeps happening, the tracker’s security rules may not be published yet.', 'השינוי לא הותר. אם זה חוזר, ייתכן שכללי האבטחה של המעקב עדיין לא פורסמו.'], tDeclined: ['Declined', 'נדחה'], tCopied: ['Copied', 'הועתק'],
+  tDenied: ['That change wasn’t allowed. If it keeps happening, the tracker’s security rules may not be published yet.', 'השינוי לא הותר. אם זה חוזר, ייתכן שכללי האבטחה של המעקב עדיין לא פורסמו.'], tCopied: ['Copied', 'הועתק'],
   camHint: ['Point the camera at the QR code or barcode on the phone.', 'כוונו את המצלמה לקוד ה-QR או לברקוד שעל הטלפון.'], noCam: ['The camera isn’t available here. Use a photo or type the serial.', 'המצלמה לא זמינה כאן. צלמו תמונה או הקלידו את המספר הסידורי.'],
   usePhoto: ['Use a photo', 'שימוש בתמונה'], close: ['Close', 'סגירה'], scanning: ['Reading the code…', 'קורא את הקוד…'],
   noCode: ['Couldn’t read a code. Try again closer and in good light, or type the serial.', 'לא הצלחתי לקרוא קוד. נסו שוב מקרוב ובתאורה טובה, או הקלידו את המספר הסידורי.'],
@@ -220,15 +230,13 @@ const L = {
   eAll: ['No devices yet. Add your first one with “Add device”.', 'עדיין אין מכשירים. הוסיפו את הראשון בכפתור "הוספת מכשיר".'], eMatch: ['No devices match.', 'אין מכשירים שתואמים לחיפוש.'],
   withN: ['With {n}', 'אצל {n}'], withYou: ['With you', 'אצלך'], inS: ['At {s}', 'ב-{s}'], wayFT: ['On the way · {a} → {b}', 'בדרך · מ-{a} אל {b}'], wayTo: ['On the way to {b}', 'בדרך אל {b}'], unplaced: ['Not placed yet', 'טרם שובץ'], since: ['since {d}', 'מאז {d}'],
   serial: ['Serial number', 'מספר סידורי'], label: ['Name', 'שם'], model: ['Category', 'קטגוריה'], alt: ['Other ID (IMEI, asset tag)', 'מזהה נוסף (IMEI, תג נכס)'], notes: ['Notes', 'הערות'],
-  labelPh: ['e.g. ליונט, משואה, משיב', 'למשל: ליונט, משואה, משיב'], startsIn: ['Starts at', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'], optSend: ['Send to a person (they accept)', 'שליחה לאדם (באישור שלו)'],
+  labelPh: ['e.g. ליונט, משואה, משיב', 'למשל: ליונט, משואה, משיב'], startsIn: ['Starts at', 'מיקום התחלתי'], optNone: ['Not placed yet', 'טרם שובץ'], optSpots: ['Place', 'מקום'],
   dupSerial: ['A phone with this serial already exists.', 'כבר יש טלפון עם המספר הסידורי הזה.'], needSerial: ['Enter the serial number.', 'הזינו מספר סידורי.'],
   where: ['Where it is', 'איפה הוא'], history: ['History', 'היסטוריה'], noHist: ['No history yet.', 'אין עדיין היסטוריה.'],
-  aSend: ['Send to…', 'שליחה ל…'], aMove: ['Move to storage', 'העברה לאחסון'], aStatus: ['Set status', 'שינוי מצב'], aFix: ['Correct location', 'תיקון מיקום'], aEdit: ['Edit details', 'עריכת פרטים'], aQR: ['Print QR label', 'הדפסת תווית QR'], aDel: ['Delete phone', 'מחיקת הטלפון'], aCx: ['Cancel transfer', 'ביטול ההעברה'],
-  statusOf: ['Status of {p}', 'המצב של {p}'], moveTo: ['Move {p} to', 'העברת {p} אל'], sendTo: ['Send {p} to', 'שליחת {p} אל'],
-  fixHint: ['Record where {p} really is now. Nobody is asked to accept.', 'רישום המיקום האמיתי של {p} עכשיו, בלי לבקש אישור מאף אחד.'],
+  aStatus: ['Set status', 'שינוי מצב'], aEdit: ['Edit details', 'עריכת פרטים'], aQR: ['Print QR label', 'הדפסת תווית QR'], aDel: ['Delete phone', 'מחיקת הטלפון'], aCx: ['Cancel transfer', 'ביטול ההעברה'], finish: ['Finish handoff', 'השלמת ההעברה'],
+  statusOf: ['Status of {p}', 'המצב של {p}'],
   delQ: ['Delete {p}? It disappears from everyone’s lists.', 'למחוק את {p}? הטלפון יוסר מהרשימות של כולם.'], delSpotQ: ['Delete the place {s}?', 'למחוק את המקום {s}?'], keep: ['Keep', 'השארה'], del: ['Delete', 'מחיקה'],
   qrFail: ['Couldn’t load the QR maker. Check the connection.', 'לא הצלחתי לטעון את יוצר קודי ה-QR. בדקו את החיבור.'],
-  already: ['It’s already on its way to someone. Cancel that transfer first.', 'הטלפון כבר בדרך למישהו. בטלו קודם את ההעברה הזו.'], sameHolder: ['It’s already with them.', 'הטלפון כבר אצלם.'],
   owner: ['Owner', 'בעלים'], admin: ['Admin', 'מנהל'], user: ['User', 'משתמש'], nPhones: ['{n} phones', '{n} טלפונים'], nPhone1: ['1 phone', 'טלפון אחד'],
   shareTitle: ['Invite people', 'הזמנת אנשים'], shareMsg: ['Send people this link. They sign in with Google or an email link, then you let them in below. Anyone you invite by email gets in straight away.', 'שלחו לאנשים את הקישור הזה. הם מתחברים עם Google או קישור במייל, ואז אתם מאשרים אותם למטה. מי שהוזמן במייל נכנס מיד.'],
   copy: ['Copy', 'העתקה'], requests: ['Asking to join', 'מבקשים להצטרף'], noReq: ['No one is waiting.', 'אף אחד לא ממתין.'],
@@ -241,7 +249,7 @@ const L = {
   spotBusy: ['This place still has phones. Move them before deleting it.', 'יש טלפונים במקום הזה. העבירו אותם לפני המחיקה.'],
   lateAfter: ['Flag a phone as overdue after', 'סימון טלפון כ„באיחור” אחרי'], days: ['days with one person (0 = never)', 'ימים אצל אותו אדם (0 = אף פעם)'],
   labels: ['QR labels', 'תוויות QR'], printLabels: ['Print all labels', 'הדפסת כל התוויות'], labelsHint: ['Each label’s code holds the phone’s serial number, so scanning it finds the phone.', 'הקוד בכל תווית מכיל את המספר הסידורי של הטלפון, כך שסריקה מוצאת אותו.'],
-  privacy: ['Regular users only ever receive the phones they hold or that are being passed to them. Everything else, including history, is blocked by the database rules.', 'משתמשים רגילים מקבלים רק את הטלפונים שאצלם או שמועברים אליהם. כל השאר, כולל ההיסטוריה, חסום על ידי כללי מסד הנתונים.'],
+  privacy: ['Regular users only ever receive the phones they hold. Everything else, including history and phone numbers, is blocked by the database rules.', 'משתמשים רגילים מקבלים רק את הטלפונים שאצלם. כל השאר, כולל ההיסטוריה ומספרי הטלפון, חסום על ידי כללי מסד הנתונים.'],
   importBtn: ['Import list', 'ייבוא רשימה'], importHint: ['Paste a list like your WhatsApp report: one device per line, with its number and where it is. Places and people are matched by name; anyone else is noted as “not in the app”.', 'הדביקו רשימה כמו הדוח בוואטסאפ: מכשיר בכל שורה, עם המספר שלו ואיפה הוא. מקומות ואנשים מזוהים לפי השם; כל השאר נרשמים כ"לא באפליקציה".'],
   importModel: ['Category for new devices', 'קטגוריה למכשירים חדשים'], importGo: ['Save {n} devices', 'שמירת {n} מכשירים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
   tImported: ['{n} devices saved', 'נשמרו {n} מכשירים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
@@ -250,14 +258,20 @@ const L = {
   tmplTick: ['Where {סימון} shows [x]', 'איפה {סימון} יציג [x]'], tick_free: ['Unassigned devices', 'מכשירים לא משויכים'], tick_count: ['Counted devices', 'מכשירים שנספרו'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No devices', 'אף מכשיר'], tickLbl: ['Counted', 'נספר'], counted: ['Counted {n} of {total}', 'נספרו {n} מתוך {total}'], countHint: ['Tick each device as you count it', 'סמנו כל מכשיר כשאתם סופרים אותו'],
   clearTicks: ['Clear ticks', 'ניקוי סימונים'], tTicksCleared: ['Ticks cleared', 'הסימונים נוקו'],
   tmplHint: ['Copy Message copies a message built from your template. Edit the template to change the opening, how each line looks, or the ending.', 'הכפתור "העתקת הודעה" מעתיק הודעה לפי התבנית שלכם. ערכו את התבנית כדי לשנות את הפתיח, את מבנה השורות או את הסיום.'],
-  tplBtn: ['Template', 'תבנית'], tplTitle: ['Message template', 'תבנית ההודעה'], tplEdit: ['Edit the template', 'עריכת התבנית'], tplPreview: ['Preview', 'תצוגה מקדימה'], tplReset: ['Default', 'ברירת מחדל'],
-  tplHelp: ['A line with {מספר סידורי} repeats for every device, numbered straight through the list by {מספור}. A line with {קטגוריה} repeats for every category. Tap a word below to insert it.', 'שורה עם {מספר סידורי} חוזרת לכל מכשיר, ו-{מספור} ממספר ברצף לאורך כל הרשימה. שורה עם {קטגוריה} חוזרת לכל קטגוריה. הקישו על מילה כדי להוסיף אותה.'],
+  tplTitle: ['Message template', 'תבנית ההודעה'], tplPreview: ['Preview', 'תצוגה מקדימה'], tplReset: ['Restore default', 'שחזור ברירת מחדל'],
+  tplHelp: ['A line with {מספר סידורי} repeats for every device, numbered straight through the list by {מספור}. A line with {קטגוריה} repeats for every category.', 'שורה עם {מספר סידורי} חוזרת לכל מכשיר, ו-{מספור} ממספר ברצף לאורך כל הרשימה. שורה עם {קטגוריה} חוזרת לכל קטגוריה.'],
+  phHead: ['Placeholders · tap one to add it', 'משתנים · הקישו כדי להוסיף'], ph_model: ['the device’s category, e.g. ליונט', 'הקטגוריה של המכשיר, למשל ליונט'], ph_serial: ['its serial number', 'המספר הסידורי שלו'],
+  ph_n: ['line number, straight through the list', 'מספר השורה, ברצף לאורך כל הרשימה'], ph_where: ['where the device is', 'איפה המכשיר'], ph_cat: ['category', 'קטגוריה'], ph_check: ['[x] or [ ], as chosen below', '[x] או [ ], לפי הבחירה למטה'],
+  waTitle: ['WhatsApp message', 'הודעת וואטסאפ'], waHelp: ['A device’s WhatsApp button opens a chat with whoever holds it, with this message already typed. You tap Send yourself.', 'כפתור הוואטסאפ במכשיר פותח צ׳אט עם מי שמחזיק בו, וההודעה הזו כבר כתובה בו. את השליחה עושים בעצמכם.'],
+  waBtn: ['WhatsApp', 'וואטסאפ'], waAria: ['Message {n} on WhatsApp', 'הודעה ל-{n} בוואטסאפ'],
   newCat: ['+ New', '+ חדשה'], newCatPh: ['New category name', 'שם קטגוריה חדשה'], addCatBtn: ['Add', 'הוספה'], needCat: ['Choose or type a category.', 'בחרו או הקלידו קטגוריה.'],
   rmCat: ['Remove {c}', 'הסרת {c}'], catRemoved: ['Category {c} removed', 'הקטגוריה {c} הוסרה'], catMoved: ['Category {c} removed. Its {n} devices moved to {d}.', 'הקטגוריה {c} הוסרה. {n} המכשירים שלה עברו ל-{d}.'],
   tMsgCopied: ['Message copied. Paste it anywhere.', 'ההודעה הועתקה. אפשר להדביק אותה בכל מקום.'], copyFail: ['Couldn’t copy by itself here. Press and hold the text to copy it.', 'לא הצלחתי להעתיק אוטומטית. לחצו לחיצה ארוכה על הטקסט כדי להעתיק.'],
-  undo: ['Undo', 'ביטול'], tUndone: ['Undone', 'בוטל'], h_undo: ['{w} undid a change', '{w} ביטל/ה שינוי'], tRec: ['{p} is now with {n}', '{p} אצל {n} עכשיו'], alreadyTo: ['It’s already on its way to {n}.', 'הוא כבר בדרך אל {n}.'],
-  accAll: ['Accept all ({n})', 'אישור הכול ({n})'], tAccAll: ['{n} phones are now with you', '{n} טלפונים אצלך עכשיו'],
-  moveToH: ['Move to', 'העברה אל'], pInApp: ['People · they tap Accept', 'אנשים · מאשרים קבלה'], pNotApp: ['Not in the app', 'לא באפליקציה'],
+  undo: ['Undo', 'ביטול'], tUndone: ['Undone', 'בוטל'], h_undo: ['{w} undid a change', '{w} ביטל/ה שינוי'], tRec: ['{p} is now with {n}', '{p} אצל {n} עכשיו'],
+  moveToH: ['Move to', 'העברה אל'], pNotApp: ['Not in the app', 'לא באפליקציה'],
+  newMem: ['+ New member', '+ אדם חדש'], newMemTitle: ['New member', 'אדם חדש'], approve: ['Approve', 'אישור'], nameTaken: ['{n} is already in the list.', '{n} כבר ברשימה.'],
+  telLbl: ['Phone number (optional)', 'מספר טלפון (לא חובה)'], telNum: ['Phone number', 'מספר טלפון'], telBad: ['Enter an Israeli mobile number, like {x}.', 'הזינו מספר נייד ישראלי, למשל {x}.'],
+  telOf: ['Phone number of {n}', 'מספר הטלפון של {n}'], telAdd: ['Add phone number', 'הוספת מספר טלפון'], telEdit: ['Change number', 'שינוי מספר'],
   someoneElse: ['Someone not in the app', 'מישהו שלא באפליקציה'], someonePh: ['Type a name', 'הקלידו שם'], optSomeone: ['Someone else…', 'מישהו אחר…'],
   startName: ['Who has it?', 'אצל מי הוא?'], needWho: ['Type who has it.', 'הקלידו אצל מי הוא.'], tAdded: ['{p} added. Add the next one or close.', '{p} נוסף. אפשר להוסיף את הבא או לסגור.'],
   copyText: ['Copy text', 'העתקת הטקסט'], share: ['Share', 'שיתוף'], rPass: ['passing to {n}', 'בהעברה ל-{n}'],
@@ -266,7 +280,7 @@ const L = {
   someone: ['Someone', 'מישהו'], you: ['You', 'את/ה'], spotGone: ['a removed place', 'מקום שהוסר'],
   h_acc: ['{w} accepted it from {f}', '{w} קיבל/ה אותו מ-{f}'], h_acc0: ['{w} accepted it', '{w} קיבל/ה אותו'], h_off: ['{w} sent it to {t}', '{w} שלח/ה אותו אל {t}'],
   h_dec: ['{w} declined it from {f}', '{w} דחה/תה אותו (מ-{f})'], h_dec0: ['{w} declined it', '{w} דחה/תה אותו'], h_can: ['{w} cancelled sending it', '{w} ביטל/ה את השליחה'],
-  h_ret: ['{w} passed it to {s}', '{w} העביר/ה אותו ל-{s}'], h_st: ['{w} marked it {x}', '{w} סימן/ה אותו: {x}'], h_add: ['{w} added it', '{w} הוסיף/ה אותו'], h_mv: ['{w} moved it to {s}', '{w} העביר/ה אותו אל {s}'],
+  h_ret: ['{w} passed it to {s}', '{w} העביר/ה אותו ל-{s}'], h_giv: ['{w} gave it to {t}', '{w} מסר/ה אותו ל-{t}'], h_st: ['{w} marked it {x}', '{w} סימן/ה אותו: {x}'], h_add: ['{w} added it', '{w} הוסיף/ה אותו'], h_mv: ['{w} moved it to {s}', '{w} העביר/ה אותו אל {s}'],
   h_as: ['{w} recorded it with {t}', '{w} רשם/ה אותו אצל {t}'], h_snd: ['{w} sent it to {t}', '{w} שלח/ה אותו אל {t}'], h_ed: ['{w} edited the details', '{w} ערך/ה את הפרטים'], h_cx: ['{w} cancelled the transfer', '{w} ביטל/ה את ההעברה']
 };
 let lang = ls.get('pt-lang');
@@ -291,7 +305,7 @@ const when = ts => new Intl.DateTimeFormat(loc(), {day: 'numeric', month: 'short
 const errText = e => String((e && e.code) || 'error') + ': ' + String((e && e.message) || '').slice(0, 240);
 const S = {counted: {}, errMsg: '', A: null, F: null, auth: null, db: null, user: null, me: null, role: '', admin: false, phase: 'boot', meDoc: null, linkSent: '',
   tab: 'mine', q: '', flt: 'all', sheet: null, busy: false, need: new Set(), ready: new Set(), errs: {}, unsubs: [], unsubMe: null,
-  cfg: {}, spots: {}, users: {}, emails: {}, invites: {}, phones: {}, ph1: {}, ph2: {}, events: {}, evPid: null, evUnsub: null};
+  cfg: {}, spots: {}, users: {}, emails: {}, invites: {}, phones: {}, contacts: {}, drafts: {}, mwin: null, events: {}, evPid: null, evUnsub: null};
 
 // ---------- names and labels (every value is escaped before it meets markup)
 const plain = id => S.users[id]?.name || (id === S.me ? S.meDoc?.name || t('you') : t('someone'));
@@ -303,7 +317,8 @@ const catOf = p => String(p?.model || '').trim() || 'ליונט';
 const manyNames = () => new Set(Object.values(S.phones).map(catOf)).size > 1;
 const serTag = p => (p?.serial && p.label && p.serial !== p.label ? `<span class="ser num">${esc(p.serial)}</span>` : '') + (p && manyNames() ? `<span class="ser"><bdi>${esc(catOf(p))}</bdi></span>` : '');
 const hue = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const avatar = (id, sz = 36) => `<span class="av" style="background:hsl(${hue(id)} 45% 42%);width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.42)}px" aria-hidden="true">${esc((plain(id).trim()[0] || '?').toUpperCase())}</span>`;
+const avatarOf = (key, label, sz = 36) => `<span class="av" style="background:hsl(${hue(key)} 45% 42%);width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.42)}px" aria-hidden="true">${esc((String(label).trim()[0] || '?').toUpperCase())}</span>`;
+const avatar = (id, sz = 36) => avatarOf(id, plain(id), sz);
 const lateDays = () => { const n = Number(S.cfg?.overdueDays ?? 7); return Number.isFinite(n) ? n : 7; };
 const isLate = since => { const n = lateDays(); return n > 0 && since > 0 && now() - since > n * DAY; };
 const look = pid => { const p = S.phones[pid] || {}, way = !!p.pendingTo; return {p, way, late: (p.where === 'p' || p.where === 'x') && !way && isLate(ms(p.since)), issue: (p.status || 'ok') !== 'ok'}; };
@@ -316,10 +331,44 @@ function locOf(p) {
   return {rank: 2, sort: '', key: 'n', label: t('unplaced')};
 }
 const byLoc = (a, b) => { const A = locOf(a), B = locOf(b); return A.rank - B.rank || A.sort.localeCompare(B.sort, loc()) || A.key.localeCompare(B.key) || byName(a.label || a.serial, b.label || b.serial); };
-const attn = pid => { const x = look(pid); return x.issue || x.late || (x.way && now() - ms(x.p.pendingAt) > DAY); };
+// a handoff still "on the way" was started before handoffs became instant; an admin finishes or cancels it
+const attn = pid => { const x = look(pid); return x.issue || x.late || x.way; };
 const myPhones = () => Object.entries(S.phones).filter(([, p]) => p.where === 'p' && p.holder === S.me).map(([pid, p]) => ({...p, pid})).sort((a, b) => ms(a.since) - ms(b.since));
-const incoming = () => Object.entries(S.phones).filter(([, p]) => p.pendingTo === S.me).map(([pid, p]) => ({...p, pid})).sort((a, b) => ms(b.pendingAt) - ms(a.pendingAt));
 const members = (ex = []) => Object.keys(S.users).filter(id => ['user', 'admin'].includes(S.users[id].role) && !ex.includes(id));
+
+// ---------- phone numbers (admins only): Israeli mobiles, stored as +9725XXXXXXXX
+const telStrip = s => String(s ?? '').replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069\-\u2010-\u2015\u2212]/g, '');
+const telNorm = s => { const m = /^(?:0|\+9720?)(5\d{8})$/.exec(telStrip(s)); return m ? '+972' + m[1] : ''; };
+const telShow = tel => { const m = /^\+972(5\d)(\d{3})(\d{4})$/.exec(tel || ''); return m ? `0${m[1]}-${m[2]}-${m[3]}` : String(tel || ''); };
+// contacts/{uid} holds an app user's number; contacts/{auto id} a person without the app, matched to devices by name
+const contactOf = name => { const k = nm(name); if (!k) return null; for (const [id, c] of Object.entries(S.contacts)) if (c && c.name && nm(c.name) === k) return {...c, id}; return null; };
+function holderOf(p) {
+  if (!p) return null;
+  if (p.where === 'p' && p.holder) { const c = S.contacts[p.holder]; return {uid: p.holder, label: plain(p.holder), html: who(p.holder), tel: telNorm(c?.tel), cid: c ? p.holder : null}; }
+  if (p.where === 'x' && p.holderName) { const c = contactOf(p.holderName), n = String(p.holderName); return {name: n, label: n, html: '<bdi>' + esc(n) + '</bdi>', tel: telNorm(c?.tel), cid: c ? c.id : null}; }
+  return null;
+}
+// everyone you can hand a device to who isn't an app user: saved members, plus names already on devices
+function otherNames() {
+  const m = new Map();
+  for (const c of Object.values(S.contacts)) if (c && c.name) { const k = nm(c.name); if (k && !m.has(k)) m.set(k, String(c.name).trim()); }
+  for (const n of xNames()) { const k = nm(n); if (k && !m.has(k)) m.set(k, n); }
+  return [...m.values()].sort(byName);
+}
+function nameTaken(n) {
+  const k = nm(n);
+  if (!k) return '';
+  for (const c of Object.values(S.contacts)) if (c && c.name && nm(c.name) === k) return String(c.name).trim();
+  for (const id of members()) if (nm(plain(id)) === k) return plain(id);
+  return '';
+}
+
+// ---------- WhatsApp: the holder's chat with the message template filled in
+const DEF_WA = 'היי, {model} {serial} אצלך?';
+const waTplText = () => (typeof S.cfg.waTpl === 'string' && S.cfg.waTpl.trim() ? S.cfg.waTpl : DEF_WA);
+const waFill = (tpl, p) => String(tpl ?? '').replace(/\{model\}/g, () => catOf(p)).replace(/\{serial\}/g, () => String(p?.serial || p?.label || '')).trim();
+const waHref = (p, tel) => 'https://wa.me/' + tel.slice(1) + '?text=' + encodeURIComponent(waFill(waTplText(), p));
+const waLink = (p, h, big) => `<a class="${big ? 'btn wa' : 'wab'}" href="${esc(waHref(p, h.tel))}" target="_blank" rel="noopener noreferrer" data-a="wa" aria-label="${esc(t('waAria', {n: h.label}))}"><img src="${WAI}" alt="" width="26" height="26" decoding="async">${big ? esc(t('waBtn')) : ''}</a>`;
 const byName = (a, b) => String(a).localeCompare(String(b), loc(), {numeric: true});
 function fromOf(p) { return p.where === 'p' && p.holder ? p.holder : p.where === 's' && p.spot ? 's:' + p.spot : ''; }
 function whereHtml(p) {
@@ -348,21 +397,11 @@ async function commit(pid, patch, ev) {
   if (ev) b.set(S.F.doc(S.F.collection(S.db, 'events')), clean({...ev, pid, by: S.me, at: TS()}));
   await b.commit();
 }
-// everyone, on their own phones
-const accept = p => commit(p.pid, {where: 'p', holder: S.me, spot: null, since: TS(), ...NOPEND()}, {k: 'acc', from: p.pendingFrom || fromOf(p)});
-const decline = p => commit(p.pid, NOPEND(), {k: 'dec', from: p.pendingFrom || fromOf(p)});
-const offerTo = (pid, to) => commit(pid, {pendingTo: to, pendingFrom: S.me, pendingAt: TS()}, {k: 'off', to});
-const mineCancel = new Set();
-const cancelOffer = async pid => { mineCancel.add(pid); try { await commit(pid, NOPEND(), {k: 'can'}); } catch (e) { mineCancel.delete(pid); throw e; } };
+// everyone, on their own phones: a handoff takes effect at once, nobody has to accept it
+const passTo = (pid, to) => commit(pid, {where: 'p', holder: to, spot: null, since: TS(), ...NOPEND()}, {k: 'giv', to});
 const putBack = (pid, sid) => commit(pid, {where: 's', holder: null, spot: sid, since: TS(), ...NOPEND()}, {k: 'ret', spot: sid});
 const report = (pid, status, note) => commit(pid, {status, note}, {k: 'st', status, note});
 // admins
-async function adminSend(pid, to) {
-  const p = S.phones[pid];
-  if (p.where === 'p' && p.holder === to) { if (!p.pendingTo) throw {msg: t('sameHolder')}; await adminCx(pid); return 'cx'; }
-  if (p.pendingTo === to) throw {msg: t('alreadyTo', {n: plain(to)})};
-  await commit(pid, {pendingTo: to, pendingFrom: p.where === 'p' ? p.holder : null, pendingAt: TS()}, {k: 'snd', to, from: fromOf(p)});
-}
 const adminMove = (pid, sid) => commit(pid, {where: 's', holder: null, spot: sid, holderName: null, since: TS(), ...NOPEND()}, {k: 'mv', spot: sid});
 const adminFix = (pid, target) => (target.startsWith('s:') ? adminMove(pid, target.slice(2)) : commit(pid, {where: 'p', holder: target.slice(2), spot: null, holderName: null, since: TS(), ...NOPEND()}, {k: 'as', to: target.slice(2)}));
 const adminFixName = (pid, name) => commit(pid, {where: 'x', holder: null, spot: null, holderName: name, since: TS(), ...NOPEND()}, {k: 'asx', note: name});
@@ -390,8 +429,14 @@ function defModel() {
   return Object.keys(c).sort((a, b) => c[b] - c[a] || byName(a, b))[0] || '';
 }
 const xNames = (ex = '') => [...new Set(Object.values(S.phones).filter(p => p.where === 'x' && p.holderName).map(p => String(p.holderName).trim()))].filter(n => n && nm(n) !== nm(ex)).sort(byName);
-const xItems = (ex = '') => xNames(ex).map(n => ({id: 'x:' + n, text: n, html: `<span><bdi>${esc(n)}</bdi></span>`}));
-async function adminGo(pid, tg, direct) {
+// one People list: app users and everyone else, each recorded with the device on one tap
+function peopleItems(p = {}) {
+  const exU = p.where === 'p' ? p.holder : '', exN = p.where === 'x' ? nm(p.holderName) : '';
+  const out = members([exU].filter(Boolean)).map(id => ({id: 'p:' + id, text: plain(id), html: avatar(id) + `<span>${who(id)}</span>`}));
+  for (const n of otherNames()) if (nm(n) !== exN) out.push({id: 'x:' + n, text: n, html: avatarOf('x:' + nm(n), n) + `<span><bdi>${esc(n)}</bdi></span>`});
+  return out.sort((a, b) => byName(a.text, b.text));
+}
+async function adminGo(pid, tg) {
   const p = S.phones[pid];
   if (!p) return;
   const prev = snapOf(pid), name = pn(p), v = tg.slice(2);
@@ -399,8 +444,7 @@ async function adminGo(pid, tg, direct) {
   const ok = await run(async () => {
     if (tg.startsWith('s:')) { await adminMove(pid, v); msg = t('tBack', {p: name, s: spotName(v)}); }
     else if (tg.startsWith('x:')) { await adminFixName(pid, v); msg = t('tRec', {p: name, n: '<bdi>' + esc(v) + '</bdi>'}); }
-    else if (direct) { await adminFix(pid, tg); msg = t('tRec', {p: name, n: who(v)}); }
-    else msg = (await adminSend(pid, v)) === 'cx' ? esc(t('tSaved')) : t('tSent', {n: who(v)});
+    else { await adminFix(pid, tg); msg = t('tRec', {p: name, n: who(v)}); }
   });
   if (ok) { closeSheet(); toast(msg, () => commit(pid, prev, {k: 'undo'})); }
 }
@@ -409,15 +453,7 @@ async function memberGo(pid, tg) {
   if (!p) return;
   const name = pn(p), v = tg.slice(2);
   if (tg.startsWith('s:')) { if (await run(() => putBack(pid, v))) { closeSheet(); toast(t('tBack', {p: name, s: spotName(v)})); } }
-  else if (await run(() => offerTo(pid, v))) { closeSheet(); toast(t('tSent', {n: who(v)}), () => cancelOffer(pid)); }
-}
-async function acceptAll(list) {
-  const F = S.F, b = F.writeBatch(S.db);
-  for (const p of list) {
-    b.update(P(p.pid), {where: 'p', holder: S.me, spot: null, since: TS(), ...NOPEND(), updatedAt: TS()});
-    b.set(F.doc(F.collection(S.db, 'events')), clean({k: 'acc', from: p.pendingFrom || fromOf(p), pid: p.pid, by: S.me, at: TS()}));
-  }
-  await b.commit();
+  else if (await run(() => passTo(pid, v))) { closeSheet(); toast(t('tRec', {p: name, n: who(v)})); }
 }
 const setRole = (uid, role) => S.F.updateDoc(S.F.doc(S.db, 'users', uid), {role});
 const dupSerial = (serial, except) => Object.entries(S.phones).some(([pid, p]) => pid !== except && norm(p.serial) === norm(serial));
@@ -438,24 +474,18 @@ function evLine(e) {
 }
 
 // ---------- cards
-function incCard(p) {
-  const f = p.pendingFrom || fromOf(p);
-  return `<article class="tag hot"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
-<p class="meta">${f ? t('from', {n: fromLabel(f)}) : p.where === 'x' && p.holderName ? t('from', {n: '<bdi>' + esc(p.holderName) + '</bdi>'}) : esc(t('fromAdmin'))} · ${esc(ago(ms(p.pendingAt) || now()))}</p>${chips(p.status)}
-<div class="acts"><button type="button" class="btn hot" data-a="acc" data-id="${esc(p.pid)}">${esc(t('accept'))}</button><button type="button" class="btn" data-a="dec" data-id="${esc(p.pid)}">${esc(t('decline'))}</button></div></article>`;
-}
 function myCard(p) {
   const late = !p.pendingTo && isLate(ms(p.since));
-  const acts = p.pendingTo ? `<button type="button" class="btn" data-a="cxo" data-id="${esc(p.pid)}">${esc(t('cancel'))}</button>`
-    : `<button type="button" class="btn pri" data-a="pass" data-id="${esc(p.pid)}">${esc(t('pass'))}</button><button type="button" class="btn" data-a="rep" data-id="${esc(p.pid)}">${esc(t('report'))}</button>`;
+  // a handoff started before they became instant waits for an admin to finish or cancel it
+  const acts = p.pendingTo ? '' : `<div class="acts"><button type="button" class="btn pri" data-a="pass" data-id="${esc(p.pid)}">${esc(t('pass'))}</button><button type="button" class="btn" data-a="rep" data-id="${esc(p.pid)}">${esc(t('report'))}</button></div>`;
   return `<article class="tag"><div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
-<p class="meta">${p.pendingTo ? t('sending', {n: who(p.pendingTo)}) : esc(t('heldFor', {d: dur(now() - (ms(p.since) || now()))}))}</p>${chips(p.status, late, !!p.pendingTo)}
-<div class="acts">${acts}</div></article>`;
+<p class="meta">${p.pendingTo ? t('wayTo', {b: who(p.pendingTo)}) : esc(t('heldFor', {d: dur(now() - (ms(p.since) || now()))}))}</p>${chips(p.status, late, !!p.pendingTo)}${acts}</article>`;
 }
 function phoneRow(pid, count) {
   const x = look(pid), p = x.p, on = !!(count && S.counted[pid]), tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
-  return `<article class="tag${count ? ' crow' : ''}${on ? ' done' : ''}" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0">${count ? `<button type="button" class="tick" data-a="tick" data-id="${esc(pid)}" aria-pressed="${on}" aria-label="${esc(t('tickLbl'))}">${on ? ICON.check : ''}</button>` : ''}<div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
-<p class="meta">${whereHtml(p)}${tail}</p>${chips(p.status, x.late, x.way)}</article>`;
+  const h = S.admin ? holderOf(p) : null, wa = h && h.tel ? waLink(p, h) : '';
+  return `<article class="tag${count ? ' crow' : ''}${on ? ' done' : ''}${wa ? ' hasw' : ''}" data-a="det" data-id="${esc(pid)}" role="button" tabindex="0">${count ? `<button type="button" class="tick" data-a="tick" data-id="${esc(pid)}" aria-pressed="${on}" aria-label="${esc(t('tickLbl'))}">${on ? ICON.check : ''}</button>` : ''}<div class="tg"><h3>${pn(p)}</h3>${serTag(p)}</div>
+<p class="meta">${whereHtml(p)}${tail}</p>${chips(p.status, x.late, x.way)}${wa}</article>`;
 }
 function personCard(id, extra = '') {
   const u = S.users[id], n = Object.values(S.phones).filter(p => p.where === 'p' && p.holder === id && !p.pendingTo).length;
@@ -468,16 +498,14 @@ const FL = {all: () => true, people: x => (x.p.where === 'p' || x.p.where === 'x
 const pageUrl = () => location.origin + location.pathname;
 const VIEW = {
   mine: {
-    skel: () => `<section class="sec"><h2>${esc(t('sWait'))}</h2><div id="accAll"></div><div class="list" id="wait"></div></section><section class="sec"><h2>${esc(t('sWith'))}</h2><div class="list" id="with"></div></section>`,
+    skel: () => `<section class="sec"><h2>${esc(t('sWith'))}</h2><div class="list" id="with"></div></section>`,
     fill() {
-      const inc = incoming(), my = myPhones();
-      $('#accAll').innerHTML = inc.length > 1 ? `<button type="button" class="btn hot wide" data-a="accall" id="accAllBtn" style="margin-bottom:10px">${esc(t('accAll', {n: inc.length}))}</button>` : '';
-      $('#wait').innerHTML = inc.length ? inc.map(incCard).join('') : `<p class="empty">${esc(t('eWait'))}</p>`;
+      const my = myPhones();
       $('#with').innerHTML = my.length ? my.map(myCard).join('') : `<p class="empty">${esc(t('eWith'))}</p>`;
     }
   },
   all: {
-    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="tpl" id="tplBtn">${ICON.edit}${esc(t('tplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="cntbar" id="cntBar"></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="cntbar" id="cntBar"></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
@@ -503,6 +531,35 @@ const VIEW = {
       $('#list').innerHTML = rows.length ? html : `<p class="empty">${esc(t(ids.length ? 'eMatch' : 'eAll'))}</p>`;
     }
   },
+  // every message template, edited in place; nothing is saved until Save
+  msgs: {
+    skel: () => {
+      const ph = (ta, tok, help) => `<div><button type="button" class="phb" data-a="tok" data-t="${ta}" data-id="${esc(tok)}"><bdi>{${esc(tok)}}</bdi></button><span>${esc(t(help))}</span></div>`;
+      const tk = k => TOK[k][lang === 'he' ? 0 : 1];
+      const btns = k => `<div class="acts"><button type="button" class="btn pri" data-a="tplsave" data-id="${k}" id="${k}Save">${esc(t('save'))}</button><button type="button" class="btn" data-a="tplreset" data-id="${k}">${esc(t('tplReset'))}</button></div>`;
+      return `<section class="sec"><h2>${esc(t('waTitle'))}</h2><p class="empty" style="margin-bottom:6px">${esc(t('waHelp'))}</p>
+<p class="grp">${esc(t('phHead'))}</p><div class="phl">${ph('waText', 'model', 'ph_model')}${ph('waText', 'serial', 'ph_serial')}</div>
+<textarea id="waText" rows="3" dir="auto" maxlength="1000" spellcheck="false" aria-label="${esc(t('waTitle'))}"></textarea>${btns('wa')}
+<h3 style="font-size:17px;margin:16px 0 0">${esc(t('tplPreview'))}</h3><pre class="tplprev" id="waPrev" dir="auto"></pre></section>
+<section class="sec"><h2>${esc(t('tmplBtn'))}</h2><p class="empty" style="margin-bottom:6px">${esc(t('tmplHint'))} ${esc(t('tplHelp'))}</p>
+<p class="grp">${esc(t('phHead'))}</p><div class="phl">${[['n', 'ph_n'], ['serial', 'ph_serial'], ['where', 'ph_where'], ['cat', 'ph_cat'], ['check', 'ph_check']].map(([k, h]) => ph('tplText', tk(k), h)).join('')}</div>
+<textarea id="tplText" rows="6" dir="auto" maxlength="2000" spellcheck="false" aria-label="${esc(t('tplTitle'))}"></textarea>
+<p class="grp" style="margin-top:12px">${esc(t('tmplTick'))}</p><div class="fl" id="msgTick" style="margin-top:6px"></div>${btns('rep')}
+<h3 style="font-size:17px;margin:16px 0 0">${esc(t('tplPreview'))}</h3><pre class="tplprev" id="tplPrev" dir="auto"></pre></section>`;
+    },
+    fill() {
+      for (const [k, d] of Object.entries(TPLS)) {
+        const ta = $('#' + d.ta), saved = d.saved(), v = S.drafts[k] ?? saved;
+        if (ta && D.activeElement !== ta && ta.value !== v) ta.value = v;
+        const sb = $('#' + k + 'Save');
+        if (sb) sb.disabled = S.drafts[k] == null || S.drafts[k] === saved;
+      }
+      const tk = tickRule();
+      $('#msgTick').innerHTML = ['free', 'issue', 'count', 'none'].map(k => `<button type="button" data-a="mtick" data-id="${k}" aria-pressed="${tk === k}">${esc(t('tick_' + k))}</button>`).join('');
+      $('#waPrev').textContent = waFill($('#waText').value, waSample());
+      $('#tplPrev').textContent = reportText($('#tplText').value, tk);
+    }
+  },
   people: {
     skel: () => `<section class="sec"><h2>${esc(t('shareTitle'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('shareMsg'))}</p><div class="link"><input id="shareUrl" readonly value="${esc(pageUrl())}" aria-label="${esc(t('shareTitle'))}"><button class="btn" type="button" data-a="copy">${esc(t('copy'))}</button></div></section>
 <section class="sec"><h2>${esc(t('requests'))}</h2><div class="list" id="req"></div></section>
@@ -523,7 +580,6 @@ const VIEW = {
   },
   setup: {
     skel: () => `<section class="sec"><h2>${esc(t('spots'))}</h2><form id="spotForm" class="row2"><input id="spotName" placeholder="${esc(t('spotPh'))}" maxlength="60" aria-label="${esc(t('spots'))}"><button class="btn pri" type="submit">${ICON.plus}${esc(t('addSpot'))}</button></form><div class="list" id="slist" style="margin-top:12px"></div></section>
-<section class="sec"><h2>${esc(t('tmplBtn'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('tmplHint'))}</p><button class="btn" type="button" data-a="tpl" id="tplBtn2">${ICON.edit}${esc(t('tplEdit'))}</button></section>
 <section class="sec"><h2>${esc(t('lateAfter'))}</h2><form id="cfgForm" class="row2"><input id="lateDays" type="number" min="0" max="365" inputmode="numeric" aria-label="${esc(t('days'))}"><button class="btn" type="submit">${esc(t('save'))}</button></form><p class="empty">${esc(t('days'))}</p></section>
 <section class="sec"><h2>${esc(t('labels'))}</h2><p class="empty" style="margin-bottom:10px">${esc(t('labelsHint'))}</p><button class="btn" type="button" data-a="labels">${esc(t('printLabels'))}</button></section>
 <p class="note">${esc(t('privacy'))}</p>`,
@@ -562,12 +618,15 @@ function paintBand(app) {
   if (v === 'mine') {
     const my = myPhones();
     T.textContent = t('titleUser');
-    F.innerHTML = fig(my.length, 'fWith') + fig(incoming().length, 'fWait', 1) + fig(my.filter(p => !p.pendingTo && isLate(ms(p.since))).length, 'fLate', 1);
+    F.innerHTML = fig(my.length, 'fWith') + fig(my.filter(p => !p.pendingTo && isLate(ms(p.since))).length, 'fLate', 1);
   } else if (v === 'all') {
     let pe = 0, st = 0, wy = 0, at = 0;
     for (const pid of ids) { const x = look(pid); if (x.way) wy++; else if (x.p.where === 'p' || x.p.where === 'x') pe++; else if (x.p.where === 's') st++; if (attn(pid)) at++; }
     T.textContent = t('titleAll');
-    F.innerHTML = fig(ids.length, 'fPhones') + fig(pe, 'fPeople') + fig(st, 'fStore') + fig(wy, 'fWay') + fig(at, 'fAttn', 1);
+    F.innerHTML = fig(ids.length, 'fPhones') + fig(pe, 'fPeople') + fig(st, 'fStore') + (wy ? fig(wy, 'fWay') : '') + fig(at, 'fAttn', 1);
+  } else if (v === 'msgs') {
+    T.textContent = t('titleMsgs');
+    F.innerHTML = '';
   } else if (v === 'people') {
     const us = Object.values(S.users);
     T.textContent = t('titlePeople');
@@ -584,7 +643,7 @@ function paintTabs(app) {
   let at = 0;
   for (const pid in S.phones) if (attn(pid)) at++;
   const req = Object.values(S.users).filter(u => u.role === 'pending').length;
-  n.innerHTML = [['mine', 'tMine', incoming().length], ['all', 'tAll', at], ['people', 'tPeople', req], ['setup', 'tSetup', 0]].map(([k, l, c]) => `<button type="button" role="tab" aria-selected="${S.tab === k}" data-a="tab" data-id="${k}">${esc(t(l))}${c ? `<span class="n num">${c}</span>` : ''}</button>`).join('');
+  n.innerHTML = [['mine', 'tMine', 0], ['all', 'tAll', at], ['msgs', 'tMsgs', 0], ['people', 'tPeople', req], ['setup', 'tSetup', 0]].map(([k, l, c]) => `<button type="button" role="tab" aria-selected="${S.tab === k}" data-a="tab" data-id="${k}">${esc(t(l))}${c ? `<span class="n num">${c}</span>` : ''}</button>`).join('');
 }
 function paint() {
   D.title = t('brand');
@@ -611,8 +670,8 @@ const schedule = () => { if (pt) return; pt = setTimeout(() => { pt = 0; paint()
 
 // ---------- sheets
 const head = title => `<header class="sh"><h2>${title}</h2><button class="x" type="button" data-a="close" aria-label="${esc(t('close'))}">×</button></header>`;
-function openSheet(html, state) { if (!state || !state.events) stopEvents(); S.sheet = state || {live: false}; $('#sbody').innerHTML = html; $('#sheet').hidden = false; D.body.classList.add('lock'); }
-function closeSheet() { stopEvents(); $('#sheet').hidden = true; S.sheet = null; D.body.classList.remove('lock'); }
+function openSheet(html, state) { closeMwin(); if (!state || !state.events) stopEvents(); S.sheet = state || {live: false}; $('#sbody').innerHTML = html; $('#sheet').hidden = false; D.body.classList.add('lock'); }
+function closeSheet() { closeMwin(); stopEvents(); $('#sheet').hidden = true; S.sheet = null; D.body.classList.remove('lock'); }
 const personItems = ex => members(ex).sort((a, b) => byName(plain(a), plain(b))).map(id => ({id, text: plain(id), html: avatar(id) + `<span>${who(id)}</span>`}));
 const spotItems = (pre = '') => Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name)).map(id => ({id: pre + id, text: S.spots[id].name || '', html: `<span>${spotName(id)}</span>`}));
 const placeBtns = (items, empty) => (items.length ? `<div class="qplaces">${items.map(i => `<button type="button" class="btn" data-a="go" data-id="${esc(i.id)}">${i.html}</button>`).join('')}</div>` : empty ? `<p class="empty">${esc(t(empty))}</p>` : '');
@@ -633,9 +692,11 @@ function paintOpts() {
   let h = '';
   for (const g of groups) {
     const items = g.items.filter(i => !qq || i.text.toLowerCase().includes(qq));
-    if (!items.length) continue;
+    if (!items.length && !g.add) continue;
     if (g.label) h += `<p class="grp">${esc(g.label)}</p>`;
+    if (g.add) h += `<button type="button" class="opt add" data-a="newm">${esc(t('newMem'))}</button>`;
     h += items.map(i => `<button type="button" class="opt" data-a="go" data-id="${esc(i.id)}">${i.html}</button>`).join('');
+    if (g.add && qq && !items.length) h += `<p class="empty">${esc(t('noMatchP'))}</p>`;
   }
   box.innerHTML = h || (qq ? `<p class="empty">${esc(t('noMatchP'))}</p>` : s.empty ? `<p class="empty">${esc(t(s.empty))}</p>` : '');
 }
@@ -649,13 +710,19 @@ function openStatus(pid, mode) {
 // admins: tapping a phone opens this sheet; one more tap on a place or person moves it
 function openDetail(pid) {
   if (!S.phones[pid]) return;
-  const acts = [['st', 'aStatus'], ['fix', 'aFix'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
+  const acts = [['st', 'aStatus'], ['ed', 'aEdit'], ['qr', 'aQR'], ['del', 'aDel']];
   openSheet(`<div id="dHead"></div><h3>${esc(t('moveToH'))}</h3><div id="dPlaces"></div>${findBox()}<div class="opts free" id="opts"></div>${someoneForm()}
 <div class="grid2">${acts.map(([a, k]) => `<button type="button" class="btn${a === 'del' ? ' danger' : ''}" data-a="${a}" data-id="${esc(pid)}">${esc(t(k))}</button>`).join('')}</div>
 <h3>${esc(t('history'))}</h3><ol class="hist" id="dHist"></ol>`, {live: true, events: true, pid, go: tg => adminGo(pid, tg), render: () => renderDetail(pid),
-    groups: () => { const p = S.phones[pid] || {}; return [{label: t('pInApp'), items: personItems([p.where === 'p' ? p.holder : '', p.pendingTo || ''].filter(Boolean)).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pNotApp'), items: xItems(p.where === 'x' ? p.holderName : '')}]; }});
+    groups: () => [{label: t('pPeople'), add: true, items: peopleItems(S.phones[pid] || {})}]});
   watchEvents(pid);
   renderDetail(pid);
+}
+// the holder's number, their WhatsApp button, and a way to add or change the number
+function telRow(pid, p) {
+  const h = holderOf(p);
+  if (!h) return '';
+  return `<div class="telrow">${h.tel ? `<span class="tel"><bdi dir="ltr" class="num">${esc(telShow(h.tel))}</bdi></span>${waLink(p, h, true)}` : ''}<button type="button" class="btn" data-a="tel" data-id="${esc(pid)}">${ICON.edit}${esc(t(h.tel ? 'telEdit' : 'telAdd'))}</button></div>`;
 }
 function renderDetail(pid) {
   const p = S.phones[pid];
@@ -663,8 +730,8 @@ function renderDetail(pid) {
   const x = look(pid), ev = Object.values(S.events).filter(e => e && L['h_' + e.k]).sort((a, b) => ms(b.at) - ms(a.at));
   const kv = [['serial', p.serial, 1], ['model', p.model], ['alt', p.alt, 1], ['notes', p.notes]].filter(r => r[1]).map(([k, v, n]) => `<dt>${esc(t(k))}</dt><dd${n ? ' class="num"' : ''}>${esc(v)}</dd>`).join('');
   const tail = x.way ? ' · ' + esc(ago(ms(p.pendingAt) || now())) : p.where === 'p' || p.where === 'x' ? ' · ' + esc(dur(now() - ms(p.since))) : p.where === 's' ? ' · ' + esc(t('since', {d: when(ms(p.since) || now())})) : '';
-  $('#dHead').innerHTML = head(pn(p)) + `<dl class="kv">${kv}</dl><h3>${esc(t('where'))}</h3><p style="margin:0">${whereHtml(p)}${tail}</p>${p.note ? `<p class="meta">“${esc(p.note)}”</p>` : ''}${chips(p.status, x.late, x.way)}
-${x.way ? `<div class="acts"><button type="button" class="btn" data-a="cxt" data-id="${esc(pid)}">${esc(t('aCx'))}</button></div>` : ''}`;
+  $('#dHead').innerHTML = head(pn(p)) + `<dl class="kv">${kv}</dl><h3>${esc(t('where'))}</h3><p style="margin:0">${whereHtml(p)}${tail}</p>${telRow(pid, p)}${p.note ? `<p class="meta">“${esc(p.note)}”</p>` : ''}${chips(p.status, x.late, x.way)}
+${x.way ? `<div class="acts"><button type="button" class="btn pri" data-a="fin" data-id="${esc(pid)}">${esc(t('finish'))}</button><button type="button" class="btn" data-a="cxt" data-id="${esc(pid)}">${esc(t('aCx'))}</button></div>` : ''}`;
   $('#dPlaces').innerHTML = placeBtns(spotItems('s:').filter(i => !(p.where === 's' && i.id === 's:' + p.spot)), 'noSpotsAdmin');
   paintOpts();
   $('#dHist').innerHTML = ev.length ? ev.slice(0, 80).map(evLine).join('') : `<li class="empty">${esc(t('noHist'))}</li>`;
@@ -698,7 +765,7 @@ function editFormHtml(p) {
 <p class="err" id="ferr" role="alert"></p><button class="btn pri wide" type="submit">${esc(t('save'))}</button></form>`;
 }
 function addFormHtml(serial = '') {
-  const last = ls.get('pt-start'), sp = Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name)), pp = members().sort((a, b) => byName(plain(a), plain(b))), xs = xNames();
+  const last = ls.get('pt-start'), sp = Object.keys(S.spots).sort((a, b) => byName(S.spots[a].name, S.spots[b].name)), pp = members().sort((a, b) => byName(plain(a), plain(b))), xs = otherNames();
   const cur = new Set(['', ...sp.map(i => 's:' + i), ...pp.map(i => 'p:' + i), ...xs.map(n => 'x:' + n)]).has(last) ? last : '';
   const o = (v, txt) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(txt)}</option>`;
   const grp = (label, arr) => (arr.length ? `<optgroup label="${esc(label)}">${arr.join('')}</optgroup>` : '');
@@ -803,22 +870,15 @@ function reportText(tpl, tick) {
   out.push(...src.slice(idx[idx.length - 1] + 1));
   return trim(out).join('\n').replace(/\s+$/, '');
 }
-function openTpl() {
-  const toks = ['n', 'serial', 'where', 'cat', 'check'].map(k => TOK[k][lang === 'he' ? 0 : 1]);
-  openSheet(head(esc(t('tplTitle'))) + `<p class="empty">${esc(t('tplHelp'))}</p>
-<div class="chips" id="tplToks" style="margin:10px 0">${toks.map(k => `<span class="chip"><button type="button" data-a="tok" data-id="${esc(k)}">{${esc(k)}}</button></span>`).join('')}</div>
-<textarea id="tplText" rows="6" dir="auto" spellcheck="false" aria-label="${esc(t('tplTitle'))}">${esc(tplText())}</textarea>
-<p class="grp" style="margin-top:12px">${esc(t('tmplTick'))}</p><div class="fl" id="msgTick" style="margin-top:6px"></div>
-<div class="acts"><button type="button" class="btn pri" data-a="tplsave" id="tplSave">${esc(t('save'))}</button><button type="button" class="btn" data-a="tplreset" id="tplReset">${esc(t('tplReset'))}</button></div>
-<h3>${esc(t('tplPreview'))}</h3><pre class="tplprev" id="tplPrev" dir="auto"></pre>`, {live: true, render: paintTpl});
-  paintTpl();
-}
-function paintTpl() {
-  const ta = $('#tplText');
-  if (!ta) return;
-  const tk = tickRule();
-  $('#msgTick').innerHTML = ['free', 'issue', 'count', 'none'].map(k => `<button type="button" data-a="mtick" data-id="${k}" aria-pressed="${tk === k}">${esc(t('tick_' + k))}</button>`).join('');
-  $('#tplPrev').textContent = reportText(ta.value, tk);
+// the Messages tab: each template's textarea, where it's saved, and its default
+const TPLS = {
+  wa: {ta: 'waText', key: 'waTpl', max: 1000, saved: () => waTplText(), def: () => DEF_WA},
+  rep: {ta: 'tplText', key: 'msgTpl', max: 2000, saved: () => tplText(), def: () => DEF_TPL}
+};
+// the WhatsApp preview uses a real device, preferably one whose holder has a number
+function waSample() {
+  const all = Object.values(S.phones);
+  return all.find(p => holderOf(p)?.tel) || all.find(p => holderOf(p)) || all[0] || {model: DEF_CAT, serial: '12345'};
 }
 const tickRule = () => (['free', 'issue', 'count', 'none'].includes(S.cfg.reportTick) ? S.cfg.reportTick : 'free');
 async function copyText(txt) {
@@ -863,7 +923,8 @@ function resolveWhere(text) {
   if (sp) return {where: 's', spot: sp};
   const pu = members().find(id => nm(plain(id)) === k);
   if (pu) return {where: 'p', holder: pu};
-  return {where: 'x', holderName: text.trim().slice(0, 60)};
+  const c = contactOf(text);
+  return {where: 'x', holderName: (c ? String(c.name) : text).trim().slice(0, 60)};
 }
 function importRows() {
   const model = ($('#impModel')?.value || '').trim();
@@ -1029,8 +1090,6 @@ const codeMatch = (code, s) => { const n = norm(s); return !!n && !!code && (cod
 function handleCode(raw) {
   const code = norm(raw);
   if (!code) { toast(esc(t('noCode'))); return; }
-  const inc = incoming().find(p => codeMatch(code, p.serial) || (p.alt && codeMatch(code, p.alt)));
-  if (inc) { openSheet(head(pn(inc)) + `<div class="list">${incCard(inc)}</div>`); return; }
   const my = myPhones().find(p => codeMatch(code, p.serial) || (p.alt && codeMatch(code, p.alt)));
   if (my) { openSheet(head(pn(my)) + `<div class="list">${myCard(my)}</div>`); return; }
   if (S.admin) {
@@ -1040,6 +1099,77 @@ function handleCode(raw) {
     return;
   }
   openSheet(head(esc(t('scan'))) + `<p>${esc(t('notYours'))}</p>`);
+}
+
+// ---------- small window over the device sheet: a new member, or the holder's phone number
+let mwOpener = null;
+function openMwin(html, state) {
+  mwOpener = D.activeElement;
+  S.mwin = state;
+  $('#mForm').innerHTML = html;
+  $('#mwin').hidden = false;
+  checkMwin();
+}
+function closeMwin() {
+  if (!S.mwin) return;
+  S.mwin = null;
+  $('#mwin').hidden = true;
+  $('#mForm').innerHTML = '';
+  if (mwOpener && mwOpener.isConnected) { try { mwOpener.focus(); } catch (e) {} }
+  mwOpener = null;
+}
+const telField = (val, optional) => `<div class="field"><label for="mTel">${esc(t(optional ? 'telLbl' : 'telNum'))}</label><input id="mTel" type="tel" inputmode="tel" dir="ltr" autocomplete="off" maxlength="24" placeholder="050-123-4567" value="${esc(val)}" aria-describedby="mTelErr"><p class="err" id="mTelErr" aria-live="polite"></p></div>`;
+const mwBtns = ok => `<div class="acts"><button class="btn pri" type="submit" id="mOk">${esc(t(ok))}</button><button class="btn" type="button" data-a="mclose">${esc(t('cancel'))}</button></div>`;
+function openNewMember(pid) {
+  const q = ($('#pq')?.value || '').trim().slice(0, 60);
+  openMwin(`<h2 id="mTitle">${esc(t('newMemTitle'))}</h2><div class="field"><label for="mName">${esc(t('label'))}</label><input id="mName" maxlength="60" autocomplete="off" value="${esc(q)}" aria-describedby="mNameErr"><p class="err" id="mNameErr" aria-live="polite"></p></div>${telField('', true)}${mwBtns('approve')}`, {mode: 'new', pid});
+  $('#mName').focus();
+}
+function openTel(pid) {
+  const h = holderOf(S.phones[pid]);
+  if (!h) return;
+  openMwin(`<h2 id="mTitle">${t('telOf', {n: h.html})}</h2>${telField(h.tel ? telShow(h.tel) : '')}${mwBtns('save')}`, {mode: 'tel', pid, h});
+  $('#mTel').focus();
+}
+// checked on every keystroke: the error shows under the field while the number is invalid
+function checkMwin() {
+  const w = S.mwin;
+  if (!w) return false;
+  const raw = $('#mTel').value, telOk = telStrip(raw) === '' || !!telNorm(raw);
+  $('#mTelErr').innerHTML = telOk ? '' : t('telBad', {x: '<bdi dir="ltr" style="white-space:nowrap">050-123-4567</bdi>'});
+  $('#mTel').setAttribute('aria-invalid', String(!telOk));
+  let ok = telOk;
+  if (w.mode === 'new') {
+    const n = $('#mName').value.trim(), dup = nameTaken(n);
+    $('#mNameErr').textContent = dup ? t('nameTaken', {n: dup}) : '';
+    ok = ok && !!n && !dup;
+  }
+  $('#mOk').disabled = !ok;
+  return ok;
+}
+async function saveTel(h, tel) {
+  const F = S.F;
+  if (h.uid) return F.setDoc(F.doc(S.db, 'contacts', h.uid), {uid: h.uid, tel, at: TS()}, {merge: true});
+  if (h.cid) return F.updateDoc(F.doc(S.db, 'contacts', h.cid), {tel, at: TS()});
+  if (tel) return F.setDoc(F.doc(F.collection(S.db, 'contacts')), {name: String(h.name).trim().slice(0, 60), tel, at: TS()});
+}
+async function submitMwin() {
+  const w = S.mwin;
+  if (!w || !checkMwin()) return;
+  const tel = telNorm($('#mTel').value);
+  if (w.mode === 'tel') { if (await run(() => saveTel(w.h, tel), esc(t('tSaved')))) closeMwin(); return; }
+  const pid = w.pid, p = S.phones[pid];
+  if (!p) { closeMwin(); return; }
+  // save the member and record the device with them, in one write
+  const name = $('#mName').value.trim().slice(0, 60), prev = snapOf(pid), F = S.F;
+  const ok = await run(async () => {
+    const b = F.writeBatch(S.db);
+    b.set(F.doc(F.collection(S.db, 'contacts')), {name, tel, at: TS()});
+    b.update(P(pid), {where: 'x', holder: null, spot: null, holderName: name, since: TS(), ...NOPEND(), updatedAt: TS()});
+    b.set(F.doc(F.collection(S.db, 'events')), {pid, k: 'asx', note: name, by: S.me, at: TS()});
+    await b.commit();
+  });
+  if (ok) { closeSheet(); toast(t('tRec', {p: pn(p), n: '<bdi>' + esc(name) + '</bdi>'}), () => commit(pid, prev, {k: 'undo'})); }
 }
 
 // ---------- feedback
@@ -1078,8 +1208,17 @@ D.addEventListener('click', async e => {
     case 'photo': $('#file').click(); break;
     case 'add': openSheet(head(esc(t('add'))) + addFormHtml()); break;
     case 'addcode': openSheet(head(esc(t('add'))) + addFormHtml(id)); break;
-    case 'accall': { const inc = incoming(); if (inc.length) await run(() => acceptAll(inc), esc(t('tAccAll', {n: inc.length}))); break; }
     case 'go': if (s && s.go) await s.go(id); break;
+    case 'newm': if (s && s.pid) openNewMember(s.pid); break;
+    case 'mclose': closeMwin(); break;
+    case 'tel': if (ph) openTel(id); break;
+    case 'fin': {
+      // finish a handoff started before handoffs became instant: record it with the person it was going to
+      if (!ph || !ph.pendingTo) break;
+      const to = ph.pendingTo, prev = snapOf(id);
+      if (await run(() => commit(id, {where: 'p', holder: to, spot: null, holderName: null, since: TS(), ...NOPEND()}, {k: 'as', to}))) toast(t('tRec', {p: pn(ph), n: who(to)}), () => commit(id, prev, {k: 'undo'}));
+      break;
+    }
     case 'tick': {
       const on = !S.counted[id], ref = S.F.doc(S.db, 'config', 'count');
       S.counted = {...S.counted, [id]: on};
@@ -1124,12 +1263,9 @@ D.addEventListener('click', async e => {
       break;
     }
     case 'undo': { const f = undoFn; undoFn = null; $('#toast').hidden = true; if (f) await run(f, esc(t('tUndone'))); break; }
-    case 'acc': if (ph && await run(() => accept({...ph, pid: id}), t('tAccepted', {p: pn(ph)}))) closeSheet(); break;
-    case 'dec': if (ph && await run(() => decline({...ph, pid: id}), esc(t('tDeclined')))) closeSheet(); break;
     case 'pass': if (ph) picker({title: t('passTo', {p: pn(ph)}), hint: esc(t('passHint')), places: true, noPlaces: 'noSpots', empty: 'noPeople',
       groups: [{label: t('pPeople'), items: personItems([S.me]).map(i => ({...i, id: 'p:' + i.id}))}], go: tg => memberGo(id, tg)}); break;
     case 'rep': openStatus(id, 'mine'); break;
-    case 'cxo': if (await run(() => cancelOffer(id))) closeSheet(); break;
     case 'sopt': if (s) { s.sel = id; D.querySelectorAll('#sopts .opt').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.id === id))); $('#pgo').disabled = false; } break;
     case 'ssave': {
       if (!s || !s.sel) break;
@@ -1139,8 +1275,6 @@ D.addEventListener('click', async e => {
     }
     case 'det': openDetail(id); break;
     case 'person': openPerson(id); break;
-    case 'fix': if (ph) picker({title: esc(t('aFix')), hint: t('fixHint', {p: pn(ph)}), places: true, noPlaces: 'noSpotsAdmin', someone: true,
-      groups: () => [{label: t('pPeople'), items: personItems([]).map(i => ({...i, id: 'p:' + i.id}))}, {label: t('pNotApp'), items: xItems('')}], go: tg => adminGo(id, tg, true)}); break;
     case 'impgo': { const rows = importRows(); if (rows.length && await run(() => doImport(rows), t('tImported', {n: rows.length}))) closeSheet(); break; }
     case 'st': openStatus(id, 'admin'); break;
     case 'ed': if (ph) openSheet(head(esc(t('aEdit'))) + editFormHtml({...ph, pid: id})); break;
@@ -1156,18 +1290,30 @@ D.addEventListener('click', async e => {
     }
     case 'uninv': run(() => S.F.deleteDoc(S.F.doc(S.db, 'invites', id)), esc(t('tSaved'))); break;
     case 'tmpl': copyReport(); break;
-    case 'tpl': openTpl(); break;
     case 'tok': {
-      const ta = $('#tplText');
+      const ta = $('#' + (b.dataset.t || 'tplText'));
       if (!ta) break;
       const a0 = ta.selectionStart ?? ta.value.length, a1 = ta.selectionEnd ?? a0, ins = '{' + id + '}';
       ta.value = ta.value.slice(0, a0) + ins + ta.value.slice(a1);
       ta.focus(); ta.setSelectionRange(a0 + ins.length, a0 + ins.length);
-      paintTpl();
+      S.drafts[ta.id === 'waText' ? 'wa' : 'rep'] = ta.value;
+      VIEW.msgs.fill();
       break;
     }
-    case 'tplreset': { const ta = $('#tplText'); if (ta) { ta.value = DEF_TPL; paintTpl(); } break; }
-    case 'tplsave': { const v = ($('#tplText')?.value || '').replace(/\s+$/, '').slice(0, 2000); if (await run(() => S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {msgTpl: v}, {merge: true}), esc(t('tSaved')))) closeSheet(); break; }
+    case 'tplreset': {
+      const d = TPLS[id], ta = d && $('#' + d.ta);
+      if (!ta) break;
+      ta.value = S.drafts[id] = d.def();
+      VIEW.msgs.fill();
+      break;
+    }
+    case 'tplsave': {
+      const d = TPLS[id], ta = d && $('#' + d.ta);
+      if (!ta) break;
+      const v = ta.value.replace(/\s+$/, '').slice(0, d.max);
+      if (await run(() => S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {[d.key]: v}, {merge: true}), esc(t('tSaved')))) { delete S.drafts[id]; if (S.tab === 'msgs') VIEW.msgs.fill(); }
+      break;
+    }
     case 'mtick': run(() => S.F.setDoc(S.F.doc(S.db, 'config', 'main'), {reportTick: id}, {merge: true}), esc(t('tSaved'))); break;
     case 'rshare': { try { await navigator.share({text: $('#rText').value}); } catch (err) {} break; }
     case 'labels': printLabels(Object.keys(S.phones).sort((x, y) => byName(S.phones[x].label || S.phones[x].serial, S.phones[y].label || S.phones[y].serial))); break;
@@ -1181,15 +1327,18 @@ D.addEventListener('click', async e => {
   }
 });
 D.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('#camv').hidden) closeCam(); else if (!$('#sheet').hidden) closeSheet(); return; }
+  if (e.key === 'Escape') { if (S.mwin) closeMwin(); else if (!$('#camv').hidden) closeCam(); else if (!$('#sheet').hidden) closeSheet(); return; }
+  // only when the card itself has focus, so Enter on a button or link inside it still works
   const b = e.target.closest && e.target.closest('[role=button][data-a]');
-  if (b && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); }
+  if (b && b === e.target && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); }
 });
 D.addEventListener('input', e => {
-  if (e.target.id === 'q') { S.q = e.target.value; VIEW.all.fill(); }
-  else if (e.target.id === 'pq') paintOpts();
-  else if (e.target.id === 'impText' || e.target.id === 'impModel') paintImport();
-  else if (e.target.id === 'tplText') paintTpl();
+  const id = e.target.id;
+  if (id === 'q') { S.q = e.target.value; VIEW.all.fill(); }
+  else if (id === 'pq') paintOpts();
+  else if (id === 'impText' || id === 'impModel') paintImport();
+  else if (id === 'tplText' || id === 'waText') { S.drafts[id === 'waText' ? 'wa' : 'rep'] = e.target.value; VIEW.msgs.fill(); }
+  else if (id === 'mName' || id === 'mTel') checkMwin();
 });
 D.addEventListener('change', e => {
   if (e.target.id === 'f_start') { const x = e.target.value === 'x?'; $('#f_xwrap').hidden = !x; if (x) $('#f_xname').focus(); }
@@ -1198,6 +1347,7 @@ D.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, F = S.F;
   if (f.id === 'addForm') submitAdd(f);
+  else if (f.id === 'mForm') submitMwin();
   else if (f.id === 'editForm') submitEdit(f);
   else if (f.id === 'xForm') { const v = $('#xIn').value.trim().slice(0, 60); if (v && S.sheet && S.sheet.go) S.sheet.go('x:' + v); }
   else if (f.id === 'camFind') { const v = $('#camSerial').value.trim(); if (v) { closeCam(); handleCode(v); } }
@@ -1240,6 +1390,7 @@ $('#lang').addEventListener('click', () => {
   lang = lang === 'he' ? 'en' : 'he';
   ls.set('pt-lang', lang);
   applyLang();
+  closeMwin();
   if (S.sheet) closeSheet();
   paint();
 });
@@ -1259,11 +1410,12 @@ function teardownData() {
   for (const u of S.unsubs) { try { u(); } catch (e) {} }
   stopEvents();
   S.unsubs = []; S.errs = {}; S.counted = {}; S.cfgKnown = S.spotsKnown = S.cfgSeeded = S.spotsEmpty = S.phonesKnown = S.usersKnown = false;
-  S.cfg = {}; S.spots = {}; S.users = {}; S.emails = {}; S.invites = {}; S.phones = {}; S.ph1 = {}; S.ph2 = {};
+  S.cfg = {}; S.spots = {}; S.users = {}; S.emails = {}; S.invites = {}; S.phones = {}; S.contacts = {}; S.drafts = {};
 }
 function subscribeData() {
   const F = S.F, db = S.db;
-  const on = (key, q, fn) => S.unsubs.push(F.onSnapshot(q, snap => { fn(snap); delete S.errs[key]; schedule(); }, err => { console.error(key, err); S.errs[key] = err.code || 'error'; schedule(); }));
+  // quiet: a refusal only means newer database rules aren't published yet; saving then says so
+  const on = (key, q, fn, quiet) => S.unsubs.push(F.onSnapshot(q, snap => { fn(snap); delete S.errs[key]; schedule(); }, err => { console.error(key, err); if (!(quiet && err.code === 'permission-denied')) S.errs[key] = err.code || 'error'; schedule(); }));
   on('cfg', F.doc(db, 'config', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; S.cfgKnown = !s.metadata?.fromCache; S.cfgSeeded = !!S.cfg.placesSeeded; seedPlaces(); });
   on('spots', F.collection(db, 'spots'), s => { S.spots = toMap(s); S.spotsKnown = !s.metadata?.fromCache; S.spotsEmpty = s.empty; seedPlaces(); });
   if (S.admin) {
@@ -1272,18 +1424,10 @@ function subscribeData() {
     on('invites', F.collection(db, 'invites'), s => { S.invites = toMap(s); });
     on('phones', F.collection(db, 'phones'), s => { S.phones = toMap(s); S.phonesKnown = !s.metadata?.fromCache; });
     on('count', F.doc(db, 'config', 'count'), s => { S.counted = s.exists() ? s.data() : {}; });
+    on('contacts', F.collection(db, 'contacts'), s => { S.contacts = toMap(s); }, true);
   } else {
     on('users', F.query(F.collection(db, 'users'), F.where('role', 'in', ['user', 'admin'])), s => { S.users = toMap(s); });
-    on('ph1', F.query(F.collection(db, 'phones'), F.where('holder', '==', S.me)), s => { const old = S.ph1; S.ph1 = toMap(s); S.phones = {...S.ph1, ...S.ph2}; passResults(old, S.ph1); });
-    on('ph2', F.query(F.collection(db, 'phones'), F.where('pendingTo', '==', S.me)), s => { S.ph2 = toMap(s); S.phones = {...S.ph1, ...S.ph2}; });
-  }
-}
-function passResults(old, cur) {
-  for (const [pid, o] of Object.entries(old)) {
-    if (!o.pendingTo) continue;
-    const c = cur[pid];
-    if (!c) toast(t('tGot', {n: who(o.pendingTo), p: pn(o)}));
-    else if (!c.pendingTo) { if (mineCancel.has(pid)) mineCancel.delete(pid); else toast(t('tNo', {n: who(o.pendingTo), p: pn(o)})); }
+    on('mine', F.query(F.collection(db, 'phones'), F.where('holder', '==', S.me)), s => { S.phones = toMap(s); });
   }
 }
 let seeding = false;
@@ -1361,7 +1505,7 @@ async function boot() {
   });
 }
 // stay current: when the app opens or comes back to the screen, load a newer version if one is published
-const BUILD = '20261214071011';
+const BUILD = '20261217165115';
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith('__') || Date.now() - lastCheck < 60000) return;
@@ -1369,7 +1513,7 @@ async function checkUpdate() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), {cache: 'no-store'});
     const v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9]{8,20}$/.test(v) || v === BUILD || S.sheet) return;
+    if (!/^[0-9]{8,20}$/.test(v) || v === BUILD || S.sheet || Object.keys(S.drafts).length) return;
     let tried = '';
     try { tried = sessionStorage.getItem('pt-upd') || ''; sessionStorage.setItem('pt-upd', v); } catch (e) {}
     if (tried === v) return;
