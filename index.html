@@ -254,7 +254,7 @@ const L = {
   importModel: ['Category for new devices', 'קטגוריה למכשירים חדשים'], importGo: ['Save {n} devices', 'שמירת {n} מכשירים'], impNew: ['new', 'חדש'], impUpd: ['update', 'עדכון'],
   tImported: ['{n} devices saved', 'נשמרו {n} מכשירים'], notInApp: ['not in the app', 'לא באפליקציה'], isPlace: ['place', 'מקום'], isPerson: ['person', 'אדם'],
   fixName: ['Or type who has it (not in the app yet)', 'או הקלידו אצל מי הוא (מי שעוד לא באפליקציה)'], h_asx: ['{w} recorded it with someone not in the app', '{w} רשם/ה אותו אצל מי שלא באפליקציה'],
-  tmplBtn: ['Copy Message', 'העתקת הודעה'], tmplHead: ['Message opening', 'פתיח ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
+  tmplBtn: ['Copy Message', 'העתקת הודעה'], waSend: ['WhatsApp', 'וואטסאפ'], tmplHead: ['Message opening', 'פתיח ההודעה'], defTitle: ['דוח צ', 'דוח צ'],
   tmplTick: ['Where {סימון} shows [x]', 'איפה {סימון} יציג [x]'], tick_free: ['Unassigned devices', 'מכשירים לא משויכים'], tick_count: ['Counted devices', 'מכשירים שנספרו'], tick_issue: ['Broken, in repair or lost', 'תקולים, בתיקון או אבודים'], tick_none: ['No devices', 'אף מכשיר'], tickLbl: ['Counted', 'נספר'], counted: ['Counted {n} of {total}', 'נספרו {n} מתוך {total}'], countHint: ['Tick each device as you count it', 'סמנו כל מכשיר כשאתם סופרים אותו'],
   clearTicks: ['Clear ticks', 'ניקוי סימונים'], tTicksCleared: ['Ticks cleared', 'הסימונים נוקו'],
   tmplHint: ['Copy Message copies a message built from your template. Edit the template to change the opening, how each line looks, or the ending.', 'הכפתור "העתקת הודעה" מעתיק הודעה לפי התבנית שלכם. ערכו את התבנית כדי לשנות את הפתיח, את מבנה השורות או את הסיום.'],
@@ -505,7 +505,7 @@ const VIEW = {
     }
   },
   all: {
-    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="cntbar" id="cntBar"></div><div class="list" id="list"></div>`,
+    skel: () => `<div class="tools"><div class="toolbtns"><button class="btn pri" type="button" data-a="tmpl" id="tmplBtn">${ICON.copy}${esc(t('tmplBtn'))}</button><button class="btn wa" type="button" data-a="wareport" id="waRepBtn"><img src="${WAI}" alt="" width="22" height="22" decoding="async">${esc(t('waSend'))}</button><button class="btn" type="button" data-a="add" id="addBtn">${ICON.plus}${esc(t('add'))}</button></div><input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" spellcheck="false" aria-label="${esc(t('search'))}"></div><div class="cntbar" id="cntBar"></div><div class="list" id="list"></div>`,
     fill() {
       const qi = $('#q');
       if (qi && D.activeElement !== qi && qi.value !== S.q) qi.value = S.q;
@@ -1290,6 +1290,8 @@ D.addEventListener('click', async e => {
     }
     case 'uninv': run(() => S.F.deleteDoc(S.F.doc(S.db, 'invites', id)), esc(t('tSaved'))); break;
     case 'tmpl': copyReport(); break;
+    // the full report, typed into WhatsApp; WhatsApp shows the chat list and you pick the group
+    case 'wareport': window.open('https://wa.me/?text=' + encodeURIComponent(reportText(tplText(), tickRule())), '_blank', 'noopener'); break;
     case 'tok': {
       const ta = $('#' + (b.dataset.t || 'tplText'));
       if (!ta) break;
@@ -1505,7 +1507,7 @@ async function boot() {
   });
 }
 // stay current: when the app opens or comes back to the screen, load a newer version if one is published
-const BUILD = '20261217165115';
+const BUILD = '20261217184809';
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith('__') || Date.now() - lastCheck < 60000) return;
